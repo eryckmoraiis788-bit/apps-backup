@@ -500,6 +500,128 @@
 
 - [x] Gerar e auditar nova IPA com a animação de sucesso aprimorada para teste no iPhone
 
-- [ ] Criar repositório privado de backup para aplicativos
-- [ ] Publicar a última versão estável do Inter com documentação de restauração
-- [ ] Verificar o repositório remoto e confirmar o backup publicado
+- [x] Criar repositório privado de backup para aplicativos
+- [x] Publicar a última versão estável do Inter com documentação de restauração
+- [x] Verificar o repositório remoto e confirmar o backup publicado
+
+
+# Retomada do projeto Inter
+
+- [ ] Definir e implementar a próxima melhoria solicitada no Inter após a retomada
+
+
+# Investigação da gravação enviada
+
+- [x] Analisar a gravação e listar os erros observados
+- [x] Reproduzir os problemas no projeto Inter
+- [x] Corrigir os erros confirmados sem alterar fluxos estáveis
+- [x] Validar as correções no preview e nos testes do projeto
+
+
+# IPA da correção dos ícones
+
+- [x] Gerar e auditar IPA com a correção dos ícones de Histórico e Agendar
+- [ ] Testar as abas corrigidas via SideStore
+
+
+# Investigação das telas brancas em Histórico, Agendar e Ajustes
+
+- [x] Analisar o vídeo enviado e identificar o fluxo exato das telas brancas
+- [x] Inspecionar as três rotas, aliases de ícones iOS, layout raiz e logs nativos
+- [x] Corrigir a causa sem alterar os fluxos estáveis do Inter
+- [x] Validar Histórico, Agendar e Ajustes em TypeScript, lint, testes e preview
+- [x] Gerar e auditar nova IPA para teste via SideStore
+- [ ] Testar as três abas corrigidas no iPhone via SideStore
+
+# Análise do vídeo enviado em 19/08/2026
+
+- [x] Revisar o vídeo quadro a quadro para documentar a sequência observada
+- [x] Comparar o comportamento observado com as rotas nativas do projeto
+- [x] Registrar a causa confirmada e a correção aplicada
+
+
+# Teste com a penúltima versão estável
+
+- [x] Identificar o checkpoint imediatamente anterior ao backup atual
+- [x] Preservar o backup atual sem sobrescrevê-lo
+- [x] Restaurar a penúltima versão em uma cópia/revisão de teste
+- [x] Gerar e auditar IPA comparativa da penúltima versão
+- [ ] Testar a IPA comparativa nas abas Histórico, Agendar e Ajustes via SideStore
+
+
+# Teste com a antepenúltima versão estável
+
+- [x] Identificar o checkpoint/commit antepenúltimo em relação ao backup atual
+- [x] Preservar os backups 1.2.47 e 1.2.46 sem sobrescrevê-los
+- [x] Preparar uma cópia/branch de teste da antepenúltima versão
+- [x] Gerar e auditar IPA comparativa da antepenúltima versão
+- [ ] Testar a IPA nas abas Histórico, Agendar e Ajustes via SideStore
+
+
+# Investigação direta do código-fonte das abas brancas
+
+- [x] Mapear imports, componentes compartilhados e hooks de Histórico, Agendar e Ajustes
+- [x] Inspecionar layout das tabs, store de notificações, ícones iOS e animações
+- [x] Reproduzir a renderização no preview e coletar erros de console/log
+- [x] Identificar a exceção ou incompatibilidade responsável pelo branco
+- [x] Aplicar a menor correção possível e validar todas as abas
+- [x] Gerar IPA somente após confirmar a causa e a correção
+
+
+# Auditoria completa das telas brancas
+
+- [x] Inventariar a árvore de rotas, versões, branches e checkpoints atuais
+- [x] Preservar o estado atual antes de qualquer experimento de diagnóstico
+- [x] Auditar providers, layouts, Error Boundaries e componentes compartilhados
+- [x] Auditar todos os imports nativos e dependências usadas pelas abas afetadas
+- [x] Comparar o comportamento do preview web com a montagem nativa iOS
+- [x] Comparar commits históricos para localizar quando o problema surgiu
+- [x] Criar diagnóstico reproduzível antes de aplicar nova correção
+- [x] Validar a correção em todas as abas sem gerar IPA prematuramente
+- [x] Gerar nova IPA apenas após a validação da causa
+
+
+# Varredura completa da navegação e renderização
+
+- [x] Mapear `app/_layout.tsx`, `app/(tabs)/_layout.tsx` e todas as rotas registradas
+- [x] Comparar a rota Compor com Histórico, Agendar e Ajustes
+- [x] Auditar Safe Area, providers, animações, ícones e estilos compartilhados
+- [x] Auditar imports nativos, hooks, stores e efeitos de montagem
+- [x] Reproduzir cada rota no preview e coletar logs/erros
+- [x] Comparar o código efetivamente usado na IPA com o projeto local
+- [ ] Identificar a causa raiz da renderização branca
+- [x] Aplicar correção mínima e validar sem gerar IPA prematuramente
+- [x] Documentar o diagnóstico e decidir se é seguro gerar novo build
+- [ ] Testar o ErrorBoundary de diagnóstico em build nativo para capturar a exceção real, se houver
+- [ ] Remover ou consolidar o diagnóstico após confirmar a causa raiz
+
+
+# Nova investigação focada na montagem das abas brancas
+
+- [x] Preservar o checkpoint atual antes de novos experimentos
+- [x] Mapear o caminho completo de montagem das rotas Histórico, Agendar e Ajustes
+- [x] Auditar imports e efeitos executados antes do primeiro retorno JSX
+- [x] Auditar NotificationStore, hidratação AsyncStorage e listeners nativos
+- [x] Comparar dependências e wrappers comuns com a aba Compor
+- [x] Instrumentar o fluxo para localizar a exceção real
+- [ ] Confirmar a causa raiz com um teste mínimo reproduzível
+- [x] Aplicar correção somente após a confirmação
+- [x] Validar as três abas antes de gerar nova IPA
+
+
+# IPA de teste da correção ScreenContainer
+
+- [x] Incrementar a versão/build exclusivamente para este teste
+- [x] Sincronizar a correção do ScreenContainer no repositório de build
+- [x] Compilar e auditar a IPA com versão e bundle ID corretos
+- [x] Salvar checkpoint da versão compilada
+- [x] Entregar a IPA para teste nas abas Histórico, Agendar e Ajustes
+
+
+# Atualização do backup de referência
+
+- [ ] Identificar o repositório de backup e a versão atualmente armazenada
+- [ ] Preservar temporariamente a versão anterior antes da substituição
+- [ ] Atualizar o backup para Inter 1.2.51/build 171
+- [ ] Validar que o backup contém o código e a configuração corrigidos
+- [ ] Confirmar a substituição ao usuário
