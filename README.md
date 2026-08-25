@@ -2,24 +2,26 @@
 
 Este repositório privado centraliza cópias de segurança do aplicativo Inter. Cada IPA fica em `apps/inter`, acompanhada por um manifesto e por um relatório de auditoria. As versões anteriores permanecem preservadas para comparação e reversão.
 
-## Versão de referência atual
+## Versão de teste atual
 
-A versão de referência atual é a **Inter 1.2.63/build 183**, gerada a partir do commit [`651a831`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/651a831). Esta versão contém o alinhamento conservador das dependências patch do Expo SDK 54, sem alteração de versões major ou da lógica das telas, e foi aprovada pelo usuário no teste físico completo.
+A versão de teste atual é a **Inter 1.2.64/build 184**, gerada a partir do commit [`ce2f7d8`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/ce2f7d8). Ela reforça a persistência local dos registros de notificações com parsing seguro, normalização de dados e fila serializada de gravações, sem alterar a identidade visual aprovada, o ícone, as cores ou o layout.
 
-A IPA está em [`apps/inter/Inter-1.2.63-build-183.ipa`](./apps/inter/Inter-1.2.63-build-183.ipa). O [relatório técnico](./apps/inter/IPA_AUDIT_1.2.63-build-183.md) registra a auditoria do pacote, e o [manifesto](./apps/inter/BACKUP_VERSION.md) contém o hash e o estado de validação.
+A IPA está em [`apps/inter/Inter-1.2.64-build-184.ipa`](./apps/inter/Inter-1.2.64-build-184.ipa). O [relatório técnico](./apps/inter/IPA_AUDIT_1.2.64-build-184.md) registra a auditoria do pacote, e o [manifesto](./apps/inter/BACKUP_VERSION.md) contém o hash e o estado de validação.
 
-A [GitHub Action 32891997317](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32891997317) terminou com sucesso. A IPA passou no teste de integridade ZIP, contém `Inter.app`, executável, `main.jsbundle`, ícone nativo e `Info.plist`, e foi gerada com bundle ID `com.app.notificacaoios` e iOS mínimo 15.1. O TypeScript, os testes automatizados e o Expo Doctor passaram; o Expo Doctor registrou **18/18 verificações aprovadas**.
+A [GitHub Action 32894384278](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32894384278) terminou com sucesso. A IPA passou no teste de integridade ZIP, contém `Inter.app`, executável, `main.jsbundle`, ícone nativo e `Info.plist`, e foi gerada com bundle ID `com.app.notificacaoios` e iOS mínimo 15.1. O TypeScript e os testes automatizados passaram, o lint terminou sem erros e o Expo Doctor registrou **18/18 verificações aprovadas**.
 
-A IPA foi instalada no SideStore e o usuário confirmou que passou em abertura, emissão imediata, agendamento, modelos, permissão, personalização de imagem e persistência local. Ela passa a ser a referência atual do aplicativo.
+O teste físico no SideStore ainda está pendente. Até essa confirmação, a **Inter 1.2.63/build 183** continua sendo a versão aprovada e o rollback seguro.
 
 ## Rollbacks preservados
 
-A **Inter 1.2.62/build 182** continua preservada como rollback das correções de baixo risco. A **Inter 1.2.61/build 181** continua preservada como referência visual histórica aprovada pelo usuário. Nenhuma dessas versões será removida.
+A **Inter 1.2.63/build 183** permanece preservada como rollback aprovado no iPhone. A **Inter 1.2.62/build 182** continua preservada como rollback das correções de baixo risco, e a **Inter 1.2.61/build 181** continua preservada como referência visual histórica aprovada pelo usuário. Nenhuma dessas versões será removida.
 
 | Arquivo | Finalidade |
 |---|---|
-| `apps/inter/Inter-1.2.63-build-183.ipa` | IPA atual aprovada no teste físico, com dependências patch alinhadas |
-| `apps/inter/IPA_AUDIT_1.2.63-build-183.md` | Auditoria da nova compilação, dependências, metadados e hash |
+| `apps/inter/Inter-1.2.64-build-184.ipa` | IPA de teste com reforço de persistência; validação física pendente |
+| `apps/inter/IPA_AUDIT_1.2.64-build-184.md` | Auditoria da nova compilação, metadados, testes e hash |
+| `apps/inter/Inter-1.2.63-build-183.ipa` | Rollback atual aprovado no teste físico |
+| `apps/inter/IPA_AUDIT_1.2.63-build-183.md` | Auditoria da versão aprovada e suas dependências |
 | `apps/inter/Inter-1.2.62-build-182.ipa` | Rollback das correções de baixo risco |
 | `apps/inter/IPA_AUDIT_1.2.62-build-182.md` | Auditoria da versão de rollback |
 | `apps/inter/Inter-1.2.61-build-181.ipa` | IPA aprovada visualmente pelo usuário |
@@ -28,6 +30,7 @@ A **Inter 1.2.62/build 182** continua preservada como rollback das correções d
 | `apps/inter/Inter-1.2.60-build-180.ipa` | Versão anterior preservada |
 | `apps/inter/Inter-1.2.59-build-179.ipa` | Versão anterior preservada |
 
-O código-fonte de build continua em [eryckmoraiis788-bit/iOS-App](https://github.com/eryckmoraiis788-bit/iOS-App). O checkpoint anterior a esta atualização está na tag [`before-sdk-patch-1.2.62-build-182`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/before-sdk-patch-1.2.62-build-182). Para restaurar a referência visual aprovada, use a tag [`baseline-inter-1.2.61-build-181`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/baseline-inter-1.2.61-build-181).
+O código-fonte de build continua em [eryckmoraiis788-bit/iOS-App](https://github.com/eryckmoraiis788-bit/iOS-App). O checkpoint anterior a esta atualização está na tag [`before-persistence-1.2.63-build-183`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/before-persistence-1.2.63-build-183). Os checkpoints anteriores continuam disponíveis nas tags [`before-sdk-patch-1.2.62-build-182`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/before-sdk-patch-1.2.62-build-182) e [`baseline-inter-1.2.61-build-181`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/baseline-inter-1.2.61-build-181).
 
 Antes de substituir uma referência, registre versão, build, Action, SHA-256 e resultado do teste físico no iPhone.
+
