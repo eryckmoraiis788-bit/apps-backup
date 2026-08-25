@@ -7,7 +7,7 @@
 - IPA correspondente: `Inter-1.2.63-build-183.ipa`
 - Auditoria estrutural: AUDIT=PASS
 - Expo Doctor: 18/18 verificações aprovadas
-- Validação física desta versão: pendente
+- Validação física desta versão: aprovada pelo usuário; passou em abertura, notificações, permissão, imagem, modelos, agendamento e persistência
 - Rollback de baixo risco: `Inter-1.2.62-build-182.ipa`
 - Versão de referência visual aprovada: `Inter-1.2.61-build-181.ipa`
 - Bundle ID: `com.app.notificacaoios`
@@ -18,4 +18,4 @@
 
 A versão 1.2.63/build 183 contém o alinhamento conservador das dependências patch do Expo SDK 54. Nenhuma versão major foi alterada. O Expo Doctor passou a aprovar 18/18 verificações, o TypeScript e os testes passaram, e a Action gerou a IPA nativa com sucesso.
 
-Esta versão deve ser instalada no SideStore para confirmar a estabilidade no iPhone antes de substituir a 1.2.62/build 182 como rollback de baixo risco. As versões 1.2.62/build 182 e 1.2.61/build 181 continuam intactas no backup.
+A versão foi instalada no SideStore e aprovada pelo usuário no teste físico completo. Ela passa a ser o novo ponto de referência do aplicativo. A versão 1.2.62/build 182 continua intacta como rollback das correções de baixo risco, e a 1.2.61/build 181 permanece como referência visual histórica aprovada.

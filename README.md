@@ -2,23 +2,23 @@
 
 Este repositório privado centraliza cópias de segurança do aplicativo Inter. Cada IPA fica em `apps/inter`, acompanhada por um manifesto e por um relatório de auditoria. As versões anteriores permanecem preservadas para comparação e reversão.
 
-## Versão de teste atual
+## Versão de referência atual
 
-A versão mais recente é a **Inter 1.2.63/build 183**, gerada a partir do commit [`651a831`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/651a831). Esta versão contém o alinhamento conservador das dependências patch do Expo SDK 54, sem alteração de versões major ou da lógica das telas.
+A versão de referência atual é a **Inter 1.2.63/build 183**, gerada a partir do commit [`651a831`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/651a831). Esta versão contém o alinhamento conservador das dependências patch do Expo SDK 54, sem alteração de versões major ou da lógica das telas, e foi aprovada pelo usuário no teste físico completo.
 
 A IPA está em [`apps/inter/Inter-1.2.63-build-183.ipa`](./apps/inter/Inter-1.2.63-build-183.ipa). O [relatório técnico](./apps/inter/IPA_AUDIT_1.2.63-build-183.md) registra a auditoria do pacote, e o [manifesto](./apps/inter/BACKUP_VERSION.md) contém o hash e o estado de validação.
 
 A [GitHub Action 32891997317](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32891997317) terminou com sucesso. A IPA passou no teste de integridade ZIP, contém `Inter.app`, executável, `main.jsbundle`, ícone nativo e `Info.plist`, e foi gerada com bundle ID `com.app.notificacaoios` e iOS mínimo 15.1. O TypeScript, os testes automatizados e o Expo Doctor passaram; o Expo Doctor registrou **18/18 verificações aprovadas**.
 
-Esta IPA ainda precisa ser instalada no SideStore. Após instalar, confirme abertura, emissão imediata, agendamento, modelos, permissão e persistência local. Dê atenção especial ao primeiro carregamento e às notificações, pois esta etapa atualiza dependências nativas.
+A IPA foi instalada no SideStore e o usuário confirmou que passou em abertura, emissão imediata, agendamento, modelos, permissão, personalização de imagem e persistência local. Ela passa a ser a referência atual do aplicativo.
 
 ## Rollbacks preservados
 
-A **Inter 1.2.62/build 182** continua preservada como rollback das correções de baixo risco. A **Inter 1.2.61/build 181** continua como referência visual aprovada pelo usuário. Nenhuma dessas versões será removida ou substituída antes do teste da 1.2.63/build 183.
+A **Inter 1.2.62/build 182** continua preservada como rollback das correções de baixo risco. A **Inter 1.2.61/build 181** continua preservada como referência visual histórica aprovada pelo usuário. Nenhuma dessas versões será removida.
 
 | Arquivo | Finalidade |
 |---|---|
-| `apps/inter/Inter-1.2.63-build-183.ipa` | IPA de teste com dependências patch alinhadas |
+| `apps/inter/Inter-1.2.63-build-183.ipa` | IPA atual aprovada no teste físico, com dependências patch alinhadas |
 | `apps/inter/IPA_AUDIT_1.2.63-build-183.md` | Auditoria da nova compilação, dependências, metadados e hash |
 | `apps/inter/Inter-1.2.62-build-182.ipa` | Rollback das correções de baixo risco |
 | `apps/inter/IPA_AUDIT_1.2.62-build-182.md` | Auditoria da versão de rollback |

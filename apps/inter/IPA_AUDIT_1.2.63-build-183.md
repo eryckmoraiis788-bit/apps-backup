@@ -6,7 +6,7 @@
 
 ## Resultado
 
-> **AUDIT=PASS para compilação, integridade do pacote, metadados e alinhamento de dependências.** O teste físico no iPhone ainda é necessário antes de substituir a versão 1.2.62/build 182 como referência de teste.
+> **AUDIT=PASS para compilação, integridade do pacote, metadados, alinhamento de dependências e teste físico.** O usuário instalou e aprovou a versão no iPhone.
 
 | Verificação | Resultado | Evidência |
 |---|---:|---|
@@ -40,6 +40,6 @@ Após a atualização, o Expo Doctor passou de 17/18 para **18/18 verificações
 
 ## Limites e teste recomendado
 
-A IPA foi compilada e auditada, mas esta auditoria não substitui o teste físico. No iPhone, instale especificamente a **1.2.63/build 183** e confirme a abertura do app, a emissão imediata, o agendamento, os modelos, a permissão e a persistência local. Como o código funcional é o mesmo da etapa anterior, dê atenção especial a inicialização, notificações e comportamento após a atualização de dependências.
+A IPA foi compilada, auditada e instalada no SideStore. O usuário confirmou abertura, emissão imediata, agendamento, modelos, permissão, personalização de imagem e persistência local. Como o código funcional é o mesmo da etapa anterior, a aprovação confirma também que o alinhamento das dependências não introduziu regressão perceptível nesses fluxos.
 
-A versão **1.2.62/build 182** continua preservada como rollback das correções de baixo risco, e a **1.2.61/build 181** permanece como referência visual aprovada pelo usuário.
+A versão **1.2.62/build 182** continua preservada como rollback histórico das correções de baixo risco, e a **1.2.61/build 181** permanece preservada como referência visual anterior aprovada pelo usuário.
