@@ -2,23 +2,23 @@
 
 Este repositório privado centraliza cópias de segurança do aplicativo Inter. Cada IPA fica em `apps/inter`, acompanhada por um manifesto e por um relatório de auditoria. As versões anteriores permanecem preservadas para comparação e reversão.
 
-## Versão de teste atual
+## Versão de referência atual
 
-A versão de teste atual é a **Inter 1.2.64/build 184**, gerada a partir do commit [`ce2f7d8`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/ce2f7d8). Ela reforça a persistência local dos registros de notificações com parsing seguro, normalização de dados e fila serializada de gravações, sem alterar a identidade visual aprovada, o ícone, as cores ou o layout.
+A versão de referência atual é a **Inter 1.2.64/build 184**, gerada a partir do commit [`ce2f7d8`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/ce2f7d8). Ela reforça a persistência local dos registros de notificações com parsing seguro, normalização de dados e fila serializada de gravações, sem alterar a identidade visual aprovada, o ícone, as cores ou o layout.
 
 A IPA está em [`apps/inter/Inter-1.2.64-build-184.ipa`](./apps/inter/Inter-1.2.64-build-184.ipa). O [relatório técnico](./apps/inter/IPA_AUDIT_1.2.64-build-184.md) registra a auditoria do pacote, e o [manifesto](./apps/inter/BACKUP_VERSION.md) contém o hash e o estado de validação.
 
 A [GitHub Action 32894384278](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32894384278) terminou com sucesso. A IPA passou no teste de integridade ZIP, contém `Inter.app`, executável, `main.jsbundle`, ícone nativo e `Info.plist`, e foi gerada com bundle ID `com.app.notificacaoios` e iOS mínimo 15.1. O TypeScript e os testes automatizados passaram, o lint terminou sem erros e o Expo Doctor registrou **18/18 verificações aprovadas**.
 
-O teste físico no SideStore ainda está pendente. Até essa confirmação, a **Inter 1.2.63/build 183** continua sendo a versão aprovada e o rollback seguro.
+A IPA foi instalada no SideStore e o usuário confirmou que passou no teste físico completo, incluindo persistência, modelos, histórico, notificações, agendamento e cancelamento. Ela passa a ser a referência atual do aplicativo. A **Inter 1.2.63/build 183** continua preservada como rollback histórico aprovado.
 
 ## Rollbacks preservados
 
-A **Inter 1.2.63/build 183** permanece preservada como rollback aprovado no iPhone. A **Inter 1.2.62/build 182** continua preservada como rollback das correções de baixo risco, e a **Inter 1.2.61/build 181** continua preservada como referência visual histórica aprovada pelo usuário. Nenhuma dessas versões será removida.
+A **Inter 1.2.63/build 183** permanece preservada como rollback histórico aprovado no iPhone. A **Inter 1.2.62/build 182** continua preservada como rollback das correções de baixo risco, e a **Inter 1.2.61/build 181** continua preservada como referência visual histórica aprovada pelo usuário. Nenhuma dessas versões será removida.
 
 | Arquivo | Finalidade |
 |---|---|
-| `apps/inter/Inter-1.2.64-build-184.ipa` | IPA de teste com reforço de persistência; validação física pendente |
+| `apps/inter/Inter-1.2.64-build-184.ipa` | IPA atual aprovada no teste físico, com reforço de persistência |
 | `apps/inter/IPA_AUDIT_1.2.64-build-184.md` | Auditoria da nova compilação, metadados, testes e hash |
 | `apps/inter/Inter-1.2.63-build-183.ipa` | Rollback atual aprovado no teste físico |
 | `apps/inter/IPA_AUDIT_1.2.63-build-183.md` | Auditoria da versão aprovada e suas dependências |
