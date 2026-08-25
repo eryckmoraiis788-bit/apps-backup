@@ -1,19 +1,19 @@
 # Manifesto do backup Inter
 
 - Aplicativo: Inter
-- Versão: 1.2.61
-- Build: 181
-- Commit de origem: [`9f24156`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/9f24156)
-- IPA correspondente: `Inter-1.2.61-build-181.ipa`
+- Versão de teste: 1.2.62
+- Build: 182
+- Commit de origem: [`7977aa2`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/7977aa2)
+- IPA correspondente: `Inter-1.2.62-build-182.ipa`
 - Auditoria estrutural: AUDIT=PASS
-- Validação visual no iPhone: **APROVADA pelo usuário**
+- Validação física desta versão: pendente
+- Versão de referência aprovada: `Inter-1.2.61-build-181.ipa`
 - Bundle ID: `com.app.notificacaoios`
 - Sistema mínimo: iOS 15.1
-- GitHub Action: [`32859644695`](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32859644695)
-- SHA-256: `fa567d3e94601fbc7ff7f3f16be82b29c063d1d93aa3a600978495f33c7b955f`
-- Relatório: [`IPA_AUDIT_1.2.61-build-181.md`](./IPA_AUDIT_1.2.61-build-181.md)
-- Versão anterior preservada: `Inter-1.2.60-build-180.ipa`
+- GitHub Action: [`32877842471`](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32877842471)
+- SHA-256: `77905922f2dff18dad9d73f5f5467690e872bfdd9e0906f858da9ad8274a7a63`
+- Relatório: [`IPA_AUDIT_1.2.62-build-182.md`](./IPA_AUDIT_1.2.62-build-182.md)
 
-A versão 1.2.61/build 181 mantém o tamanho e a posição do símbolo alinhados à referência IMG_0060 e usa o fundo carvão `#2E2E2E` com laranja `#EA702D`. Os assets full-color `icon.png`, `android-icon-foreground.png`, `favicon.png` e `splash-icon.png` foram sincronizados.
+A versão 1.2.62/build 182 contém o primeiro lote de melhorias de baixo risco: versão dinâmica em Ajustes, atualização da permissão ao retornar ao app, cartão de imagem acionável e acessível na tela Compor, consumo dos parâmetros de uso/edição da biblioteca de Modelos, `expo-asset` como dependência peer e `expo-constants` alinhado para eliminar duplicidade nativa.
 
-A IPA foi gerada pela Action com sucesso, passou pelo teste de integridade do pacote, pelos metadados do `Info.plist`, pelo TypeScript e pelos testes automatizados disponíveis. O usuário instalou/testou a atualização e informou que ela melhorou bastante, aprovando-a visualmente como novo ponto de referência do projeto.
+O preview web confirmou o salvamento de um modelo e seu uso para preencher a tela Compor. A IPA foi gerada pela Action com sucesso, passou pelo teste de integridade do pacote, pelos metadados do `Info.plist`, pelo TypeScript e pelos testes automatizados disponíveis. Esta versão deve ser testada no SideStore antes de substituir a 1.2.61/build 181 como referência aprovada.
