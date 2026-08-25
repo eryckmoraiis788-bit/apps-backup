@@ -1,19 +1,21 @@
 # Manifesto do backup Inter
 
 - Aplicativo: Inter
-- Versão de teste: 1.2.62
-- Build: 182
-- Commit de origem: [`7977aa2`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/7977aa2)
-- IPA correspondente: `Inter-1.2.62-build-182.ipa`
+- Versão de teste atual: 1.2.63
+- Build: 183
+- Commit de origem: [`651a831`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/651a831)
+- IPA correspondente: `Inter-1.2.63-build-183.ipa`
 - Auditoria estrutural: AUDIT=PASS
+- Expo Doctor: 18/18 verificações aprovadas
 - Validação física desta versão: pendente
-- Versão de referência aprovada: `Inter-1.2.61-build-181.ipa`
+- Rollback de baixo risco: `Inter-1.2.62-build-182.ipa`
+- Versão de referência visual aprovada: `Inter-1.2.61-build-181.ipa`
 - Bundle ID: `com.app.notificacaoios`
 - Sistema mínimo: iOS 15.1
-- GitHub Action: [`32877842471`](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32877842471)
-- SHA-256: `77905922f2dff18dad9d73f5f5467690e872bfdd9e0906f858da9ad8274a7a63`
-- Relatório: [`IPA_AUDIT_1.2.62-build-182.md`](./IPA_AUDIT_1.2.62-build-182.md)
+- GitHub Action: [`32891997317`](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32891997317)
+- SHA-256: `1166e0deb49d1e075357c221921dc1fb5e9b710bbbad46ddba16429a0636ab97`
+- Relatório: [`IPA_AUDIT_1.2.63-build-183.md`](./IPA_AUDIT_1.2.63-build-183.md)
 
-A versão 1.2.62/build 182 contém o primeiro lote de melhorias de baixo risco: versão dinâmica em Ajustes, atualização da permissão ao retornar ao app, cartão de imagem acionável e acessível na tela Compor, consumo dos parâmetros de uso/edição da biblioteca de Modelos, `expo-asset` como dependência peer e `expo-constants` alinhado para eliminar duplicidade nativa.
+A versão 1.2.63/build 183 contém o alinhamento conservador das dependências patch do Expo SDK 54. Nenhuma versão major foi alterada. O Expo Doctor passou a aprovar 18/18 verificações, o TypeScript e os testes passaram, e a Action gerou a IPA nativa com sucesso.
 
-O preview web confirmou o salvamento de um modelo e seu uso para preencher a tela Compor. A IPA foi gerada pela Action com sucesso, passou pelo teste de integridade do pacote, pelos metadados do `Info.plist`, pelo TypeScript e pelos testes automatizados disponíveis. Esta versão deve ser testada no SideStore antes de substituir a 1.2.61/build 181 como referência aprovada.
+Esta versão deve ser instalada no SideStore para confirmar a estabilidade no iPhone antes de substituir a 1.2.62/build 182 como rollback de baixo risco. As versões 1.2.62/build 182 e 1.2.61/build 181 continuam intactas no backup.
