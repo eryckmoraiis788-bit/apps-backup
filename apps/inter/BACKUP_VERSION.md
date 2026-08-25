@@ -1,18 +1,18 @@
 # Manifesto do backup Inter
 
 - Aplicativo: Inter
-- Versão: 1.2.60
-- Build: 180
-- Commit de origem: [`e7bdbe0`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/e7bdbe0)
-- IPA correspondente: `Inter-1.2.60-build-180.ipa`
+- Versão: 1.2.61
+- Build: 181
+- Commit de origem: [`9f24156`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/9f24156)
+- IPA correspondente: `Inter-1.2.61-build-181.ipa`
 - Auditoria estrutural: AUDIT=PASS
 - Bundle ID: `com.app.notificacaoios`
 - Sistema mínimo: iOS 15.1
-- GitHub Action: [`32856734892`](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32856734892)
-- SHA-256: `03d4e5d7ea6fba389b54a8725616fd015bdc7231cd872c58850ede506327eb7f`
-- Relatório: [`IPA_AUDIT_1.2.60-build-180.md`](./IPA_AUDIT_1.2.60-build-180.md)
-- Versão anterior preservada: `Inter-1.2.59-build-179.ipa`
+- GitHub Action: [`32859644695`](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32859644695)
+- SHA-256: `fa567d3e94601fbc7ff7f3f16be82b29c063d1d93aa3a600978495f33c7b955f`
+- Relatório: [`IPA_AUDIT_1.2.61-build-181.md`](./IPA_AUDIT_1.2.61-build-181.md)
+- Versão anterior preservada: `Inter-1.2.60-build-180.ipa`
 
-A versão 1.2.60/build 180 contém o ajuste final baseado no IMG_0059: o símbolo laranja foi alinhado ao bounding box medido da referência, mantendo praticamente o mesmo tamanho, e o fundo foi fixado em `#2D2D2D`. O laranja foi normalizado para `#F07800`.
+A versão 1.2.61/build 181 mantém o bounding box do símbolo laranja alinhado à referência IMG_0060 e corrige somente os tons: fundo carvão `#2E2E2E` e laranja `#EA702D`. Os assets full-color `icon.png`, `android-icon-foreground.png`, `favicon.png` e `splash-icon.png` foram sincronizados.
 
-Os assets full-color `icon.png`, `android-icon-foreground.png`, `favicon.png` e `splash-icon.png` foram sincronizados. A IPA foi gerada pela Action com sucesso e passou pelo teste de integridade do pacote, pelos metadados do `Info.plist`, pelo TypeScript e pelos testes automatizados disponíveis. A confirmação visual final no iPhone ainda depende da instalação desta nova versão pelo SideStore.
+A IPA foi gerada pela Action com sucesso e passou pelo teste de integridade do pacote, pelos metadados do `Info.plist`, pelo TypeScript e pelos testes automatizados disponíveis. A confirmação visual final no iPhone ainda depende da instalação desta nova versão pelo SideStore.
