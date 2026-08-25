@@ -6,6 +6,7 @@
 - Commit de origem: [`9f24156`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/9f24156)
 - IPA correspondente: `Inter-1.2.61-build-181.ipa`
 - Auditoria estrutural: AUDIT=PASS
+- Validação visual no iPhone: **APROVADA pelo usuário**
 - Bundle ID: `com.app.notificacaoios`
 - Sistema mínimo: iOS 15.1
 - GitHub Action: [`32859644695`](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32859644695)
@@ -13,6 +14,6 @@
 - Relatório: [`IPA_AUDIT_1.2.61-build-181.md`](./IPA_AUDIT_1.2.61-build-181.md)
 - Versão anterior preservada: `Inter-1.2.60-build-180.ipa`
 
-A versão 1.2.61/build 181 mantém o bounding box do símbolo laranja alinhado à referência IMG_0060 e corrige somente os tons: fundo carvão `#2E2E2E` e laranja `#EA702D`. Os assets full-color `icon.png`, `android-icon-foreground.png`, `favicon.png` e `splash-icon.png` foram sincronizados.
+A versão 1.2.61/build 181 mantém o tamanho e a posição do símbolo alinhados à referência IMG_0060 e usa o fundo carvão `#2E2E2E` com laranja `#EA702D`. Os assets full-color `icon.png`, `android-icon-foreground.png`, `favicon.png` e `splash-icon.png` foram sincronizados.
 
-A IPA foi gerada pela Action com sucesso e passou pelo teste de integridade do pacote, pelos metadados do `Info.plist`, pelo TypeScript e pelos testes automatizados disponíveis. A confirmação visual final no iPhone ainda depende da instalação desta nova versão pelo SideStore.
+A IPA foi gerada pela Action com sucesso, passou pelo teste de integridade do pacote, pelos metadados do `Info.plist`, pelo TypeScript e pelos testes automatizados disponíveis. O usuário instalou/testou a atualização e informou que ela melhorou bastante, aprovando-a visualmente como novo ponto de referência do projeto.
