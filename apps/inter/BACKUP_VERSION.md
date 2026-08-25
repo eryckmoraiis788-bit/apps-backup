@@ -1,20 +1,18 @@
 # Manifesto do backup Inter
 
 - Aplicativo: Inter
-- Versão: 1.2.56
-- Build: 176
-- Commit de origem: d4d2849d197bcd2b868728aa5bd27c675e5f37db
-- IPA correspondente: `Inter-1.2.56-build-176.ipa`
-- Auditoria estrutural da IPA: AUDIT=PASS
-- Bundle ID: com.app.notificacaoios
+- Versão: 1.2.57
+- Build: 177
+- Commit de origem: [`34bbc44`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/34bbc44)
+- IPA correspondente: `Inter-1.2.57-build-177.ipa`
+- Auditoria estrutural: AUDIT=PASS
+- Bundle ID: `com.app.notificacaoios`
 - Sistema mínimo: iOS 15.1
-- GitHub Action de build: [32599453385](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32599453385)
-- Job: `Build unsigned iOS IPA for SideStore`
-- Repositório de build SideStore: [eryckmoraiis788-bit/iOS-App](https://github.com/eryckmoraiis788-bit/iOS-App)
-- SHA-256: `dac93af02db5a342544ea9c7584713cdd75bb90cfb55be1e08596da41a2bd0aa`
-- Auditoria detalhada: [`IPA_AUDIT_1.2.56-build-176.md`](./IPA_AUDIT_1.2.56-build-176.md)
-- Versão anterior arquivada: Inter 1.2.51/build 171
+- GitHub Action: [`32854183722`](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32854183722)
+- SHA-256: `91188d9b24e987bc12e9264b8c42e1546e4cf2dfc7458a55553eafd449c40c49`
+- Relatório: [`IPA_AUDIT_1.2.57-build-177.md`](./IPA_AUDIT_1.2.57-build-177.md)
+- Versão anterior preservada: `Inter-1.2.56-build-176.ipa`
 
-A IPA foi compilada em uma Action concluída com sucesso, passou pelo teste de integridade do pacote e contém o executável, o bundle JavaScript, os ícones e os metadados esperados. A confirmação de funcionamento completo — instalação pelo SideStore, abertura no iPhone, emissão e recebimento de notificações — ainda deve ser feita fisicamente no dispositivo.
+A versão 1.2.57/build 177 contém a correção da escala do símbolo laranja do ícone. Os assets full-color do projeto foram sincronizados para que o ícone principal, o foreground adaptativo, o favicon e o splash usem a mesma composição compacta.
 
-Este diretório mantém cópias versionadas das IPAs. O código-fonte arquivado anteriormente permanece disponível no histórico do repositório.
+A IPA foi gerada pela Action com sucesso e passou pelo teste de integridade do pacote, pelos metadados do `Info.plist`, pelo TypeScript e pelos testes automatizados disponíveis. A confirmação visual final no iPhone ainda depende da instalação desta nova versão pelo SideStore.
