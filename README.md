@@ -4,13 +4,13 @@ Este repositório privado centraliza cópias de segurança do aplicativo Inter. 
 
 ## Versão de teste atual
 
-A versão de teste atual é a **Inter 1.2.72/build 192**, gerada a partir do commit [`0531b50`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/0531b50). Ela corrige o caminho nativo efetivamente usado no iPhone: seta de voltar, casa, check e comprovante recebem aliases explícitos no override iOS, evitando o fallback `?`. A faixa superior recebe branco explícito na área segura, os lápis extras permanecem removidos e os campos continuam editáveis e persistentes. A identidade visual aprovada, o ícone, as cores e o layout das telas existentes foram preservados.
+A versão de teste atual é a **Inter 1.2.73/build 193**, gerada a partir do commit [`59a4358`](https://github.com/eryckmoraiis788-bit/iOS-App/commit/59a4358). Ela mantém os ícones nativos e a área segura corrigidos na build 192 e ajusta a réplica visual do comprovante conforme o comparativo lado a lado: cabeçalho menor, `Pix enviado` e valor em escala reduzida, títulos de seção mais compactos, pesos semibold, margem horizontal maior, intervalos verticais menores e ID em uma linha. A identidade visual aprovada e a persistência dos campos foram preservadas.
 
-A IPA está em [`apps/inter/Inter-1.2.72-build-192.ipa`](./apps/inter/Inter-1.2.72-build-192.ipa). O [relatório técnico](./apps/inter/IPA_AUDIT_1.2.72-build-192.md) registra a auditoria do pacote, e o [manifesto](./apps/inter/BACKUP_VERSION.md) contém o hash e o estado de validação.
+A IPA está em [`apps/inter/Inter-1.2.73-build-193.ipa`](./apps/inter/Inter-1.2.73-build-193.ipa). O [relatório técnico](./apps/inter/IPA_AUDIT_1.2.73-build-193.md) registra a auditoria do pacote, e o [manifesto](./apps/inter/BACKUP_VERSION.md) contém o hash e o estado de validação.
 
-A [GitHub Action 32967594886](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32967594886) terminou com sucesso. A IPA passou no teste de integridade ZIP, contém `Inter.app`, executável, `main.jsbundle`, ícone nativo e `Info.plist`, e foi gerada com bundle ID `com.app.notificacaoios` e iOS mínimo 15.1. O TypeScript e os 20 testes automatizados passaram, o lint terminou sem erros e o Expo Doctor registrou **18/18 verificações aprovadas**. SHA-256: `2a554edd34211e66e248c48a12369cf8053515d681d6f3eff27e2573289588c5`.
+A [GitHub Action 32970320950](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/32970320950) terminou com sucesso. A IPA passou no teste de integridade ZIP, contém `Inter.app`, executável, `main.jsbundle`, ícone nativo e `Info.plist`, e foi gerada com bundle ID `com.app.notificacaoios` e iOS mínimo 15.1. O TypeScript e os 20 testes automatizados passaram, o lint terminou sem erros e o Expo Doctor registrou **18/18 verificações aprovadas**. SHA-256: `18f6ab2afcdc76a4ed3dae4c2af1f10211735d2a65dbb49b07ad1c17821e968f`.
 
-A IPA 1.2.72/build 192 foi compilada, auditada e arquivada, mas ainda aguarda instalação e comparação no SideStore. Até essa confirmação, a **Inter 1.2.71/build 191** permanece como rollback imediato, a **Inter 1.2.70/build 190** permanece como rollback anterior do topo do comprovante, a **Inter 1.2.69/build 189** permanece como rollback da correção de fonte e máscara, e a **Inter 1.2.65/build 185** continua como referência aprovada.
+A IPA 1.2.73/build 193 foi compilada, auditada e arquivada, mas ainda aguarda instalação e comparação no SideStore. Até essa confirmação, a **Inter 1.2.72/build 192** permanece como rollback imediato dos ícones e da área segura, a **Inter 1.2.71/build 191** permanece como rollback anterior, a **Inter 1.2.70/build 190** permanece como rollback do topo do comprovante, a **Inter 1.2.69/build 189** permanece como rollback da fonte e máscara, e a **Inter 1.2.65/build 185** continua como referência aprovada.
 
 ## Rollbacks preservados
 
@@ -18,7 +18,9 @@ A **Inter 1.2.65/build 185** permanece preservada como rollback seguro aprovado 
 
 | Arquivo | Finalidade |
 |---|---|
-| `apps/inter/Inter-1.2.72-build-192.ipa` | IPA de teste com aliases nativos do iOS e faixa superior branca |
+| `apps/inter/Inter-1.2.73-build-193.ipa` | IPA de teste com tipografia, pesos, margens e espaçamentos aproximados ao print antigo |
+| `apps/inter/IPA_AUDIT_1.2.73-build-193.md` | Auditoria da build 193, metadados, testes e hash |
+| `apps/inter/Inter-1.2.72-build-192.ipa` | Rollback preservado dos aliases nativos do iOS e da faixa superior branca |
 | `apps/inter/IPA_AUDIT_1.2.72-build-192.md` | Auditoria da build 192, metadados, testes e hash |
 | `apps/inter/Inter-1.2.71-build-191.ipa` | Rollback preservado do detalhe do comprovante |
 | `apps/inter/IPA_AUDIT_1.2.71-build-191.md` | Auditoria da build 191, metadados, testes e hash |
@@ -46,7 +48,7 @@ A **Inter 1.2.65/build 185** permanece preservada como rollback seguro aprovado 
 | `apps/inter/Inter-1.2.60-build-180.ipa` | Versão anterior preservada |
 | `apps/inter/Inter-1.2.59-build-179.ipa` | Versão anterior preservada |
 
-O código-fonte de build continua em [eryckmoraiis788-bit/iOS-App](https://github.com/eryckmoraiis788-bit/iOS-App). O checkpoint anterior a esta atualização está na tag [`before-receipt-native-icons-safearea-1.2.71-build-191`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/before-receipt-native-icons-safearea-1.2.71-build-191). O checkpoint de layout anterior permanece na tag [`before-receipt-icons-header-1.2.70-build-190`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/before-receipt-icons-header-1.2.70-build-190). O checkpoint anterior de layout permanece na tag [`before-receipt-top-1.2.69-build-189`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/before-receipt-top-1.2.69-build-189). Os checkpoints anteriores continuam disponíveis nas tags [`before-sdk-patch-1.2.62-build-182`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/before-sdk-patch-1.2.62-build-182) e [`baseline-inter-1.2.61-build-181`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/baseline-inter-1.2.61-build-181).
+O código-fonte de build continua em [eryckmoraiis788-bit/iOS-App](https://github.com/eryckmoraiis788-bit/iOS-App). O checkpoint anterior a esta atualização está na tag [`before-receipt-typography-1.2.72-build-192`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/before-receipt-typography-1.2.72-build-192). O checkpoint anterior de ícones e área segura permanece na tag [`before-receipt-native-icons-safearea-1.2.71-build-191`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/before-receipt-native-icons-safearea-1.2.71-build-191). O checkpoint de layout anterior permanece na tag [`before-receipt-icons-header-1.2.70-build-190`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/before-receipt-icons-header-1.2.70-build-190). O checkpoint anterior de layout permanece na tag [`before-receipt-top-1.2.69-build-189`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/before-receipt-top-1.2.69-build-189). Os checkpoints anteriores continuam disponíveis nas tags [`before-sdk-patch-1.2.62-build-182`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/before-sdk-patch-1.2.62-build-182) e [`baseline-inter-1.2.61-build-181`](https://github.com/eryckmoraiis788-bit/iOS-App/tree/baseline-inter-1.2.61-build-181).
 
 Antes de substituir uma referência, registre versão, build, Action, SHA-256 e resultado do teste físico no iPhone.
 
