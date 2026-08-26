@@ -1,0 +1,2 @@
+    testing: Payload/Inter.app/React-Core_privacy.bundle/Info.plist   OK
+No errors detected in compressed data of /home/ubuntu/workspace/inter-release-202/Inter-1.2.82-build-202.ipa.
