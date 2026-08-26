@@ -1,0 +1,17 @@
+IPA AUDIT
+app_info_path=Payload/Inter.app/Info.plist
+bundle_display_name=Inter
+bundle_name=Inter
+bundle_identifier=com.app.notificacaoios
+short_version=1.2.81
+build_version=201
+minimum_os_version=15.1
+executable=Inter
+device_family=[1, 2]
+payload_file_count=106
+zip_test=PASS
+payload_present=PASS
+info_plist_present=PASS
+executable_present=PASS
+main_jsbundle_present=PASS
+icon_present=PASS
