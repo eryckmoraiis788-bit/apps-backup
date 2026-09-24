@@ -16,7 +16,7 @@ const scheme = `manus${timestamp}`;
 module.exports = {
   name: "Inter",
   slug: "notificacao-ios",
-  version: "1.2.51",
+  version: "1.2.82",
   orientation: "portrait",
   icon: "./assets/images/icon.png",
   scheme,
@@ -25,7 +25,7 @@ module.exports = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: bundleId,
-    buildNumber: "171",
+    buildNumber: "202",
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
       CFBundleDisplayName: "Inter",
@@ -59,6 +59,7 @@ module.exports = {
   plugins: [
     "expo-router",
     "expo-image-picker",
+    "expo-asset",
     ["expo-notifications", { icon: "./assets/images/icon.png", color: "#F07800" }],
     [
       "expo-audio",

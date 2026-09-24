@@ -3,6 +3,10 @@ import * as Notifications from "expo-notifications";
 import * as FileSystem from "expo-file-system/legacy";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Alert, Linking, Platform } from "react-native";
+import { parseStoredNotificationRecords } from "./notification-storage";
+import { getStaleNotificationAttachmentUris, NOTIFICATION_ATTACHMENT_PREFIX } from "./notification-cache";
+import { parseStoredNotificationReceipts, type NotificationReceipt } from "./receipt-storage";
+import { createMaskedDocument, extractReceiptAmount, extractReceiptRecipientName, getReceiptTimestamp, getReceiptTransactionId } from "./receipt-utils";
 
 export type NotificationTemplate = {
   id: string;
@@ -52,12 +56,19 @@ type Store = {
   saveTemplate: (input: Omit<NotificationTemplate, "id" | "createdAt" | "updatedAt">, id?: string) => Promise<NotificationTemplate>;
   removeTemplate: (template: NotificationTemplate) => Promise<void>;
   refreshTemplates: () => Promise<void>;
+  receipts: NotificationReceipt[];
+  updateReceipt: (receiptId: string, input: Partial<Pick<NotificationReceipt, "amount" | "recipientName" | "document" | "institution">>) => Promise<void>;
 };
 
 const STORAGE_KEY = "notification-ios-records-v1";
 const TEMPLATES_KEY = "notification-ios-templates-v1";
 const IMAGE_KEY = "notification-ios-image-v1";
 const HAPTICS_KEY = "notification-ios-haptics-v1";
+const RECEIPTS_KEY = "notification-ios-receipts-v1";
+
+function scopedStorageKey(baseKey: string, scope: string) {
+  return `${baseKey}:${scope}`;
+}
 
 function normalizeTemplates(raw: unknown): NotificationTemplate[] {
   if (!Array.isArray(raw)) return [];
@@ -80,15 +91,30 @@ function normalizeTemplates(raw: unknown): NotificationTemplate[] {
   });
 }
 
-async function readTemplatesSafely(): Promise<NotificationTemplate[]> {
+async function readTemplatesSafely(key: string): Promise<NotificationTemplate[]> {
   try {
-    const stored = await AsyncStorage.getItem(TEMPLATES_KEY);
+    const stored = await AsyncStorage.getItem(key);
     if (!stored) return [];
     return normalizeTemplates(JSON.parse(stored));
   } catch (error) {
     console.error("[templates] failed to read local data", error);
     return [];
   }
+}
+
+async function readStoredValue(key: string): Promise<string | null> {
+  try {
+    return await AsyncStorage.getItem(key);
+  } catch (error) {
+    console.error(`[storage] failed to read ${key}`, error);
+    return null;
+  }
+}
+
+async function migrateLegacyValue(scopedKey: string, legacyKey: string, enabled: boolean) {
+  if (!enabled || await AsyncStorage.getItem(scopedKey)) return;
+  const legacyValue = await AsyncStorage.getItem(legacyKey);
+  if (legacyValue !== null) await AsyncStorage.setItem(scopedKey, legacyValue);
 }
 
 Notifications.setNotificationHandler({
@@ -102,9 +128,10 @@ Notifications.setNotificationHandler({
 });
 
 async function prepareAttachment(uri?: string) {
-  if (!uri || Platform.OS === "web") return undefined;
+  if (!uri || Platform.OS === "web" || !FileSystem.cacheDirectory) return undefined;
   try {
-    const destination = `${FileSystem.cacheDirectory}notification-attachment-${Date.now()}.jpg`;
+    const suffix = Math.random().toString(36).slice(2, 8);
+    const destination = `${FileSystem.cacheDirectory}${NOTIFICATION_ATTACHMENT_PREFIX}${Date.now()}-${suffix}.jpg`;
     await FileSystem.copyAsync({ from: uri, to: destination });
     return [{ identifier: "notification-image", url: destination, type: "jpg" }];
   } catch {
@@ -112,45 +139,159 @@ async function prepareAttachment(uri?: string) {
   }
 }
 
+async function cleanupCachedAttachments(records: NotificationRecord[], selectedImage?: string) {
+  if (Platform.OS === "web" || !FileSystem.cacheDirectory) return;
+  // We do not track the native copy URI in records. Keep all cached attachments
+  // while a scheduled record still references an image, avoiding a risky delete.
+  if (records.some((record) => record.status === "pending" && record.imageUri)) return;
+  const protectedUris = new Set(records.flatMap((record) => record.imageUri ? [record.imageUri] : []));
+  if (selectedImage) protectedUris.add(selectedImage);
+  try {
+    const names = await FileSystem.readDirectoryAsync(FileSystem.cacheDirectory);
+    const entries = (await Promise.all(names
+      .filter((name) => name.startsWith(NOTIFICATION_ATTACHMENT_PREFIX))
+      .map(async (name) => {
+        const uri = `${FileSystem.cacheDirectory}${name}`;
+        try {
+          const info = await FileSystem.getInfoAsync(uri);
+          const modificationTime = "modificationTime" in info && typeof info.modificationTime === "number"
+            ? info.modificationTime
+            : undefined;
+          return {
+            name,
+            uri,
+            modificationTimeMs: modificationTime === undefined ? undefined : modificationTime * 1000,
+            isDirectory: info.isDirectory,
+          };
+        } catch {
+          return null;
+        }
+      }))).flatMap((entry) => entry ? [entry] : []);
+    const staleUris = getStaleNotificationAttachmentUris(entries, protectedUris);
+    await Promise.all(staleUris.map((uri) => FileSystem.deleteAsync(uri, { idempotent: true })));
+  } catch (error) {
+    console.error("[attachments] failed to clean local cache", error);
+  }
+}
+
 const StoreContext = createContext<Store | null>(null);
 
-export function NotificationStoreProvider({ children }: { children: ReactNode }) {
+export function NotificationStoreProvider({ children, storageScope, migrateLegacy = false }: { children: ReactNode; storageScope: string; migrateLegacy?: boolean }) {
+  const storageKeys = useMemo(() => ({
+    records: scopedStorageKey(STORAGE_KEY, storageScope),
+    templates: scopedStorageKey(TEMPLATES_KEY, storageScope),
+    image: scopedStorageKey(IMAGE_KEY, storageScope),
+    haptics: scopedStorageKey(HAPTICS_KEY, storageScope),
+    receipts: scopedStorageKey(RECEIPTS_KEY, storageScope),
+  }), [storageScope]);
   const [records, setRecords] = useState<NotificationRecord[]>([]);
+  const recordsRef = useRef<NotificationRecord[]>([]);
+  const recordsLoadPromiseRef = useRef<Promise<void> | null>(null);
+  const recordsWritePromiseRef = useRef<Promise<void>>(Promise.resolve());
   const [templates, setTemplates] = useState<NotificationTemplate[]>([]);
   const templatesRef = useRef<NotificationTemplate[]>([]);
   const templatesLoadedRef = useRef(false);
   const templatesLoadPromiseRef = useRef<Promise<void> | null>(null);
   const templatesWriteInProgressRef = useRef(false);
   const [selectedImage, setSelectedImageState] = useState<string>();
+  const selectedImageRef = useRef<string | undefined>(undefined);
   const [hapticsEnabled, setHapticsState] = useState(true);
   const [permission, setPermission] = useState<Notifications.PermissionStatus | "unknown">("unknown");
+  const [receipts, setReceipts] = useState<NotificationReceipt[]>([]);
+  const receiptsRef = useRef<NotificationReceipt[]>([]);
+  const receiptsLoadPromiseRef = useRef<Promise<void> | null>(null);
+  const receiptsWritePromiseRef = useRef<Promise<void>>(Promise.resolve());
 
   const refreshTemplates = useCallback(async () => {
     if (templatesWriteInProgressRef.current) return;
-    const parsedTemplates = await readTemplatesSafely();
+    const parsedTemplates = await readTemplatesSafely(storageKeys.templates);
     templatesRef.current = parsedTemplates;
     templatesLoadedRef.current = true;
     setTemplates(parsedTemplates);
-  }, []);
+  }, [storageKeys.templates]);
+
+  const updateReceipts = (updater: (current: NotificationReceipt[]) => NotificationReceipt[]) => {
+    const operation = receiptsWritePromiseRef.current.then(async () => {
+      if (receiptsLoadPromiseRef.current) await receiptsLoadPromiseRef.current;
+      const next = updater(receiptsRef.current);
+      await AsyncStorage.setItem(storageKeys.receipts, JSON.stringify(next));
+      receiptsRef.current = next;
+      setReceipts(next);
+    });
+    receiptsWritePromiseRef.current = operation.catch(() => undefined);
+    return operation;
+  };
+
+  const ensureReceiptsForRecords = async (sourceRecords: NotificationRecord[], eventTimes = new Map<string, string>()) => {
+    const eligibleRecords = sourceRecords.filter((record) => record.status === "sent" || record.status === "delivered");
+    if (eligibleRecords.length === 0) return;
+    await updateReceipts((current) => {
+      const existingRecordIds = new Set(current.map((receipt) => receipt.recordId));
+      const additions = eligibleRecords
+        .filter((record) => !existingRecordIds.has(record.id))
+        .map((record) => {
+          const eventAt = eventTimes.get(record.id) ?? getReceiptTimestamp(record);
+          return {
+            id: `receipt-${record.id}`,
+            recordId: record.id,
+            amount: extractReceiptAmount(record),
+            recipientName: extractReceiptRecipientName(record),
+            document: createMaskedDocument(),
+            institution: "Cloudwalk Ip LTDA",
+            transactionId: getReceiptTransactionId({ ...record, scheduledAt: eventAt }),
+            createdAt: new Date().toISOString(),
+            eventAt,
+          } satisfies NotificationReceipt;
+        });
+      return additions.length > 0 ? [...additions, ...current] : current;
+    });
+  };
 
   useEffect(() => {
-    templatesLoadPromiseRef.current = (async () => {
-      const [storedRecords, storedImage, storedHaptics] = await Promise.all([
-        AsyncStorage.getItem(STORAGE_KEY),
-        AsyncStorage.getItem(IMAGE_KEY),
-        AsyncStorage.getItem(HAPTICS_KEY),
+    recordsLoadPromiseRef.current = (async () => {
+      await Promise.all([
+        migrateLegacyValue(storageKeys.records, STORAGE_KEY, migrateLegacy),
+        migrateLegacyValue(storageKeys.templates, TEMPLATES_KEY, migrateLegacy),
+        migrateLegacyValue(storageKeys.image, IMAGE_KEY, migrateLegacy),
+        migrateLegacyValue(storageKeys.haptics, HAPTICS_KEY, migrateLegacy),
+        migrateLegacyValue(storageKeys.receipts, RECEIPTS_KEY, migrateLegacy),
       ]);
-      if (storedRecords) setRecords(JSON.parse(storedRecords));
+      const [storedRecords, storedImage, storedHaptics] = await Promise.all([
+        readStoredValue(storageKeys.records),
+        readStoredValue(storageKeys.image),
+        readStoredValue(storageKeys.haptics),
+      ]);
+      const parsedRecords = parseStoredNotificationRecords(storedRecords);
+      recordsRef.current = parsedRecords;
+      setRecords(parsedRecords);
+      await ensureReceiptsForRecords(parsedRecords);
       await refreshTemplates();
-      if (storedImage) setSelectedImageState(storedImage);
+      if (storedImage) {
+        selectedImageRef.current = storedImage;
+        setSelectedImageState(storedImage);
+      }
       if (storedHaptics !== null) setHapticsState(storedHaptics !== "false");
+      void cleanupCachedAttachments(parsedRecords, storedImage ?? undefined);
       await refreshPermission();
     })();
-  }, []);
+    receiptsLoadPromiseRef.current = readStoredValue(storageKeys.receipts).then((stored) => {
+      const parsedReceipts = parseStoredNotificationReceipts(stored);
+      receiptsRef.current = parsedReceipts;
+      setReceipts(parsedReceipts);
+    });
+    templatesLoadPromiseRef.current = recordsLoadPromiseRef.current;
+  }, [migrateLegacy, refreshTemplates, storageKeys]);
 
-  const persistRecords = async (next: NotificationRecord[]) => {
-    setRecords(next);
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  const updateRecords = (updater: (current: NotificationRecord[]) => NotificationRecord[]) => {
+    const operation = recordsWritePromiseRef.current.then(async () => {
+      if (recordsLoadPromiseRef.current) await recordsLoadPromiseRef.current;
+      const next = updater(recordsRef.current);
+      await AsyncStorage.setItem(storageKeys.records, JSON.stringify(next));
+      recordsRef.current = next;
+      setRecords(next);
+    });
+    recordsWritePromiseRef.current = operation.catch(() => undefined);
+    return operation;
   };
 
   const refreshPermission = async () => {
@@ -204,7 +345,8 @@ export function NotificationStoreProvider({ children }: { children: ReactNode })
       }
     }
     const record: NotificationRecord = { ...input, id: `local-${Date.now()}`, kind: "immediate", status: "sent", createdAt: new Date().toISOString(), notificationId };
-    await persistRecords([record, ...records]);
+    await updateRecords((current) => [record, ...current]);
+    await ensureReceiptsForRecords([record]);
     return true;
   };
 
@@ -225,7 +367,7 @@ export function NotificationStoreProvider({ children }: { children: ReactNode })
         : { type: Notifications.SchedulableTriggerInputTypes.DATE, date: scheduledAt };
     const notificationId = await Notifications.scheduleNotificationAsync({ content: await buildContent(input), trigger });
     const record: NotificationRecord = { ...input, id: `scheduled-${Date.now()}`, kind: "scheduled", status: "pending", createdAt: new Date().toISOString(), scheduledAt: scheduledAt.toISOString(), notificationId, recurrence, ...(recurrence === "weekly" ? { repeatWeekday: weekday } : {}) };
-    await persistRecords([record, ...records]);
+    await updateRecords((current) => [record, ...current]);
   };
 
   const updateScheduled = async (record: NotificationRecord, input: Omit<NotificationRecord, "id" | "kind" | "status" | "createdAt" | "notificationId">) => {
@@ -234,7 +376,7 @@ export function NotificationStoreProvider({ children }: { children: ReactNode })
     const recurrence = record.recurrence ?? "once";
     if (recurrence === "once" && scheduledAt.getTime() <= Date.now()) throw new Error("O horário deste agendamento já passou.");
     if (Platform.OS === "web") {
-      await persistRecords(records.map((item) => item.id === record.id ? { ...item, ...input } : item));
+      await updateRecords((current) => current.map((item) => item.id === record.id ? { ...item, ...input } : item));
       return;
     }
     const weekday = record.repeatWeekday ?? scheduledAt.getDay() + 1;
@@ -250,37 +392,57 @@ export function NotificationStoreProvider({ children }: { children: ReactNode })
       await Notifications.cancelScheduledNotificationAsync(replacementId).catch(() => undefined);
       throw error;
     }
-    await persistRecords(records.map((item) => item.id === record.id ? { ...item, ...input, notificationId: replacementId, recurrence, ...(recurrence === "weekly" ? { repeatWeekday: weekday } : {}) } : item));
+    await updateRecords((current) => current.map((item) => item.id === record.id ? { ...item, ...input, notificationId: replacementId, recurrence, ...(recurrence === "weekly" ? { repeatWeekday: weekday } : {}) } : item));
   };
 
   const refreshScheduled = useCallback(async () => {
     if (Platform.OS === "web") return;
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
     const nativeIds = new Set(scheduled.map((item) => item.identifier));
-    const next = records.map((item) => {
+    await updateRecords((current) => current.map((item) => {
       if (item.status !== "pending" || !item.notificationId || nativeIds.has(item.notificationId)) return item;
       return { ...item, status: "delivered" as const };
+    }));
+    await ensureReceiptsForRecords(recordsRef.current);
+    void cleanupCachedAttachments(recordsRef.current, selectedImageRef.current);
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const subscription = Notifications.addNotificationReceivedListener((notification) => {
+      const notificationId = notification.request.identifier;
+      const existing = recordsRef.current.find((record) => record.notificationId === notificationId);
+      if (!existing) return;
+      const eventAt = new Date().toISOString();
+      const delivered = existing.status === "pending" ? { ...existing, status: "delivered" as const } : existing;
+      void updateRecords((current) => current.map((item) => item.id === existing.id ? delivered : item))
+        .then(() => ensureReceiptsForRecords([delivered], new Map([[existing.id, eventAt]])))
+        .catch((error) => console.error("[receipts] failed to record received notification", error));
     });
-    if (next.some((item, index) => item.status !== records[index]?.status)) await persistRecords(next);
-  }, [records]);
+    return () => subscription.remove();
+  }, []);
 
   const clearScheduled = useCallback(async () => {
     if (Platform.OS !== "web") await Notifications.cancelAllScheduledNotificationsAsync();
-    await persistRecords(records.map((item) => item.status === "pending" ? { ...item, status: "cancelled" as const } : item));
-  }, [records]);
+    await updateRecords((current) => current.map((item) => item.status === "pending" ? { ...item, status: "cancelled" as const } : item));
+    void cleanupCachedAttachments(recordsRef.current, selectedImageRef.current);
+  }, []);
 
   const cancel = async (record: NotificationRecord) => {
     if (Platform.OS !== "web" && record.notificationId) await Notifications.cancelScheduledNotificationAsync(record.notificationId);
-    await persistRecords(records.map((item) => item.id === record.id ? { ...item, status: "cancelled" as const } : item));
+    await updateRecords((current) => current.map((item) => item.id === record.id ? { ...item, status: "cancelled" as const } : item));
+    void cleanupCachedAttachments(recordsRef.current, selectedImageRef.current);
   };
 
   const remove = async (record: NotificationRecord) => {
     if (Platform.OS !== "web" && record.notificationId && record.status === "pending") await Notifications.cancelScheduledNotificationAsync(record.notificationId);
-    await persistRecords(records.filter((item) => item.id !== record.id));
+    await updateRecords((current) => current.filter((item) => item.id !== record.id));
+    void cleanupCachedAttachments(recordsRef.current, selectedImageRef.current);
   };
 
   const clearHistory = async () => {
-    await persistRecords(records.filter((item) => item.status === "pending"));
+    await updateRecords((current) => current.filter((item) => item.status === "pending"));
+    void cleanupCachedAttachments(recordsRef.current, selectedImageRef.current);
   };
 
   const saveTemplate = async (input: Omit<NotificationTemplate, "id" | "createdAt" | "updatedAt">, id?: string) => {
@@ -299,8 +461,8 @@ export function NotificationStoreProvider({ children }: { children: ReactNode })
     try {
       templatesRef.current = next;
       setTemplates(next);
-      await AsyncStorage.setItem(TEMPLATES_KEY, JSON.stringify(next));
-      const persistedTemplates = await readTemplatesSafely();
+      await AsyncStorage.setItem(storageKeys.templates, JSON.stringify(next));
+      const persistedTemplates = await readTemplatesSafely(storageKeys.templates);
       if (!persistedTemplates.some((item) => item.id === template.id)) {
         throw new Error("O iPhone não confirmou a gravação do modelo.");
       }
@@ -315,7 +477,7 @@ export function NotificationStoreProvider({ children }: { children: ReactNode })
     templatesRef.current = next;
     setTemplates(next);
     try {
-      await AsyncStorage.setItem(TEMPLATES_KEY, JSON.stringify(next));
+      await AsyncStorage.setItem(storageKeys.templates, JSON.stringify(next));
     } catch (error) {
       console.error("[templates] failed to remove local item", error);
       throw new Error("Não foi possível atualizar os modelos salvos.");
@@ -323,17 +485,22 @@ export function NotificationStoreProvider({ children }: { children: ReactNode })
   };
 
   const setSelectedImage = async (uri?: string) => {
+    selectedImageRef.current = uri;
     setSelectedImageState(uri);
-    if (uri) await AsyncStorage.setItem(IMAGE_KEY, uri);
-    else await AsyncStorage.removeItem(IMAGE_KEY);
+    if (uri) await AsyncStorage.setItem(storageKeys.image, uri);
+    else await AsyncStorage.removeItem(storageKeys.image);
   };
 
   const setHapticsEnabled = async (value: boolean) => {
     setHapticsState(value);
-    await AsyncStorage.setItem(HAPTICS_KEY, String(value));
+    await AsyncStorage.setItem(storageKeys.haptics, String(value));
   };
 
-  const value = useMemo(() => ({ templates, records, selectedImage, hapticsEnabled, permission, setSelectedImage, setHapticsEnabled, refreshPermission, requestPermission, emit, schedule, updateScheduled, refreshScheduled, clearScheduled, cancel, remove, clearHistory, saveTemplate, removeTemplate, refreshTemplates }), [templates, records, selectedImage, hapticsEnabled, permission]);
+  const updateReceipt = async (receiptId: string, input: Partial<Pick<NotificationReceipt, "amount" | "recipientName" | "document" | "institution">>) => {
+    await updateReceipts((current) => current.map((receipt) => receipt.id === receiptId ? { ...receipt, ...input } : receipt));
+  };
+
+  const value = useMemo(() => ({ templates, records, selectedImage, hapticsEnabled, permission, receipts, setSelectedImage, setHapticsEnabled, refreshPermission, requestPermission, emit, schedule, updateScheduled, refreshScheduled, clearScheduled, cancel, remove, clearHistory, saveTemplate, removeTemplate, refreshTemplates, updateReceipt }), [templates, records, selectedImage, hapticsEnabled, permission, receipts]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

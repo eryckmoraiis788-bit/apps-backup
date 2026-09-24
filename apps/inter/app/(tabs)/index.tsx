@@ -3,6 +3,9 @@ import { useLocalSearchParams } from "expo-router";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { ActivityIndicator, Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useNotificationStore, type NotificationTemplate } from "@/lib/notification-store";
+import { AccountFinalInput } from "@/components/account-final-input";
+import { formatAccountFinal } from "@/lib/pix-account";
+import { RANDOM_BRAZILIAN_NAMES } from "@/constants/random-names";
 
 const colors = {
   bg: "#EAF4F8",
@@ -42,6 +45,11 @@ function formatPixValue(value: string): string {
 }
 
 
+function pickRandomBrazilianName(): string {
+  return RANDOM_BRAZILIAN_NAMES[Math.floor(Math.random() * RANDOM_BRAZILIAN_NAMES.length)] ?? "";
+}
+
+
 type FieldProps = {
   label: string;
   value: string;
@@ -52,13 +60,15 @@ type FieldProps = {
 };
 
 export default function ComposeScreen() {
-  const { historyTitle, historySubtitle, historyBody } = useLocalSearchParams<{ historyTitle?: string; historySubtitle?: string; historyBody?: string }>();
+  const { historyTitle, historySubtitle, historyBody, templateId, templateName, templateTitle, templateSubtitle, templateBody } = useLocalSearchParams<{ historyTitle?: string; historySubtitle?: string; historyBody?: string; templateId?: string; templateName?: string; templateTitle?: string; templateSubtitle?: string; templateBody?: string }>();
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [body, setBody] = useState("");
   const [modelName, setModelName] = useState("");
   const [receivedName, setReceivedName] = useState("");
   const [receivedValue, setReceivedValue] = useState("");
+  const [accountNumber, setAccountNumber] = useState("15448");
+  const [accountDigit, setAccountDigit] = useState("3");
   const [sentName, setSentName] = useState("");
   const [sentValue, setSentValue] = useState("");
   const [isEmitting, setIsEmitting] = useState(false);
@@ -74,6 +84,11 @@ export default function ComposeScreen() {
   const entranceProgress = useRef(new Animated.Value(0)).current;
   const { selectedImage, emit, templates, saveTemplate, removeTemplate } = useNotificationStore();
   const canEmit = title.trim().length > 0 && body.trim().length > 0;
+  const previewPayload = receivedName.trim() || receivedValue.trim()
+    ? { title: "Pix recebido", subtitle: "Notificação de valor creditado.", body: receivedName.trim() && receivedValue.trim() ? `${receivedName.trim()} te enviou um Pix de R$ ${formatPixValue(receivedValue)} creditado na sua conta final ***${formatAccountFinal(accountNumber, accountDigit)}.` : "Preencha o nome e o valor para visualizar o Pix recebido." }
+    : sentName.trim() || sentValue.trim()
+      ? { title: "Pix enviado", subtitle: "Notificação de transferência realizada.", body: sentName.trim() && sentValue.trim() ? `Você fez um Pix no valor de R$ ${formatPixValue(sentValue)} para ${sentName.trim()}, conta final ***${formatAccountFinal(accountNumber, accountDigit)}.` : "Preencha o nome e o valor para visualizar o Pix enviado." }
+      : { title: title.trim() || "Nome exibido", subtitle: subtitle.trim() || "O assunto aparecerá aqui antes do envio.", body: body.trim() };
 
   useEffect(() => {
     if (historyTitle || historySubtitle || historyBody) {
@@ -85,6 +100,17 @@ export default function ComposeScreen() {
       setSaveMessage("Notificação carregada do Histórico.");
     }
   }, [historyBody, historySubtitle, historyTitle]);
+
+  useEffect(() => {
+    if (!templateId && !templateName && !templateTitle && !templateSubtitle && !templateBody) return;
+    setTitle(templateTitle ?? templateName ?? "");
+    setSubtitle(templateSubtitle ?? "");
+    setBody(templateBody ?? "");
+    setModelName(templateId ? (templateName ?? "") : "");
+    setEditingTemplateId(templateId);
+    setSaveMessage(templateId ? "Modelo carregado para edição." : "Modelo aplicado.");
+  }, [templateBody, templateId, templateName, templateSubtitle, templateTitle]);
+
   const canSaveModel = body.trim().length > 0;
 
   const showSuccessFeedback = (kind: "saved" | "emitted") => {
@@ -181,8 +207,8 @@ export default function ComposeScreen() {
     // conjunto de dados seja transferido para todos os campos controlados.
     const nextTitle = kind === "received" ? "Pix recebido" : "Pix enviado";
     const nextBody = kind === "received"
-      ? `${name} te enviou um Pix de R$ ${value} creditado na sua conta final ***15448-3.`
-      : `Você fez um Pix no valor de R$ ${value} para ${name}.`;
+      ? `${name} te enviou um Pix de R$ ${value} creditado na sua conta final ***${formatAccountFinal(accountNumber, accountDigit)}.`
+      : `Você fez um Pix no valor de R$ ${value} para ${name}, conta final ***${formatAccountFinal(accountNumber, accountDigit)}.`;
 
     if (kind === "received") setReceivedValue(value);
     else setSentValue(value);
@@ -192,6 +218,13 @@ export default function ComposeScreen() {
     setModelName("");
     setEditingTemplateId(undefined);
     setSaveMessage(kind === "received" ? "Modelo Pix recebido aplicado." : "Modelo Pix enviado aplicado.");
+  };
+
+  const generateRandomName = (kind: "received" | "sent") => {
+    const name = pickRandomBrazilianName();
+    if (kind === "received") setReceivedName(name);
+    else setSentName(name);
+    setSaveMessage("Nome aleatório preenchido. Você ainda pode editá-lo.");
   };
 
   const emitPixDirectly = async (kind: "received" | "sent") => {
@@ -208,8 +241,8 @@ export default function ComposeScreen() {
 
     const nextTitle = kind === "received" ? "Pix recebido" : "Pix enviado";
     const nextBody = kind === "received"
-      ? `${name} te enviou um Pix de R$ ${value} creditado na sua conta final ***15448-3.`
-      : `Você fez um Pix no valor de R$ ${value} para ${name}.`;
+      ? `${name} te enviou um Pix de R$ ${value} creditado na sua conta final ***${formatAccountFinal(accountNumber, accountDigit)}.`
+      : `Você fez um Pix no valor de R$ ${value} para ${name}, conta final ***${formatAccountFinal(accountNumber, accountDigit)}.`;
 
     // Atualiza o formulário para que a pré-visualização reflita exatamente
     // a mesma notificação que será emitida neste toque.
@@ -339,56 +372,19 @@ export default function ComposeScreen() {
         <MaterialIcons name="chevron-right" size={30} color={colors.muted} />
       </View>
 
-      <View style={styles.sectionHeadingRow}>
-        <Text style={styles.sectionTitle}>Conteúdo</Text>
-        <Text style={styles.sectionLabel}>PERSONALIZE</Text>
+      <View style={styles.previewHeading}>
+        <Text style={styles.sectionTitle}>Pré-visualização</Text>
+        <Text style={styles.nowLabel}><Text style={styles.greenDot}>●</Text> AGORA</Text>
       </View>
-
-      <View style={styles.formCard}>
-        <Field label="Nome exibido" value={title} onChangeText={setTitle} placeholder="Ex.: Inter" maxLength={40} />
-        <Field label="Subtítulo (Opcional)" value={subtitle} onChangeText={setSubtitle} placeholder="Ex.: Transação confirmada" maxLength={80} />
-        <Field label="Mensagem" value={body} onChangeText={setBody} placeholder="Ex.: Pix recebido" maxLength={140} multiline />
-      </View>
-
-      <Pressable style={({ pressed }) => [styles.optionCard, pressed && styles.pressed]}>
-        <View style={styles.optionIcon}>
-          <MaterialIcons name="add-photo-alternate" size={31} color={colors.teal} />
+      <View style={styles.previewOuter}>
+        <View style={styles.preview}>
+          <View style={styles.previewIcon}><Image source={appIcon} style={styles.previewLogo} /></View>
+          <View style={styles.flexCopy}>
+            <View style={styles.previewTop}><Text style={styles.previewTitle}>{previewPayload.title}</Text><Text style={styles.previewTime}>agora</Text></View>
+            <Text style={styles.previewSubtitle}>{previewPayload.subtitle}</Text>
+            {!!previewPayload.body && <Text style={styles.previewBody}>{previewPayload.body}</Text>}
+          </View>
         </View>
-        <View style={styles.flexCopy}>
-          <Text style={styles.cardTitle}>Imagem da notificação</Text>
-          <Text style={styles.cardBody}>Escolha uma imagem para o preview.</Text>
-        </View>
-        <MaterialIcons name="chevron-right" size={30} color={colors.muted} />
-      </Pressable>
-
-      <View style={styles.modelsHeading}>
-        <View>
-          <Text style={styles.sectionTitle}>Modelos predefinidos</Text>
-          <Text style={styles.sectionLabel}>SALVE PARA USAR DE NOVO</Text>
-        </View>
-        <Pressable
-          onPress={handleSaveModel}
-          disabled={isSavingModel || isEmitting}
-          hitSlop={14}
-          accessibilityRole="button"
-          accessibilityLabel="Salvar modelo predefinido"
-          testID="save-template-header-button"
-          style={({ pressed }) => [styles.bookmarkAction, pressed && styles.pressed]}
-        >
-          {isSavingModel ? <ActivityIndicator size="small" color={colors.teal} /> : <MaterialIcons name="bookmark-border" size={27} color={colors.teal} />}
-        </Pressable>
-      </View>
-
-      <View style={styles.modelsCard}>
-        <View style={styles.modelRow}>
-          <TextInput value={modelName} onChangeText={(value) => { setModelName(value); setSaveMessage(""); }} placeholder="Nome do modelo (opcional)" placeholderTextColor="#87949C" style={styles.modelInput} maxLength={40} />
-          <Pressable onPress={handleSaveModel} disabled={isSavingModel || isEmitting || !canSaveModel} hitSlop={12} style={({ pressed }) => [styles.saveButton, canSaveModel ? styles.saveReady : styles.saveDisabled, (pressed || isSavingModel) && styles.pressed]} accessibilityRole="button" accessibilityLabel={isSavingModel ? "Salvando modelo" : "Salvar modelo"} testID="save-template-button">
-            {isSavingModel ? <ActivityIndicator size="small" color={colors.white} /> : <MaterialIcons name="bookmark" size={23} color={colors.white} />}
-            <Text style={styles.saveText}>{isSavingModel ? "Salvando…" : "Salvar"}</Text>
-          </Pressable>
-        </View>
-        <Text style={styles.modelHint}>{editingTemplateId ? "Edite os campos e salve para atualizar este modelo." : "Seus modelos salvos aparecerão aqui."}</Text>
-        {!!saveMessage && <View style={[styles.saveMessageCard, saveMessage.startsWith("Informe") && styles.saveMessageError]} accessibilityLiveRegion="polite"><View style={[styles.saveMessageIcon, saveMessage.startsWith("Informe") && styles.saveMessageErrorIcon]}><MaterialIcons name={saveMessage.startsWith("Informe") ? "priority-high" : "check"} size={17} color={colors.white} /></View><Text style={[styles.saveMessage, saveMessage.startsWith("Informe") && styles.saveMessageErrorText]}>{saveMessage}</Text></View>}
       </View>
 
       <View style={styles.presetsHeading}>
@@ -408,9 +404,15 @@ export default function ComposeScreen() {
           </View>
         </View>
         <View style={styles.presetInputsRow}>
-          <TextInput value={receivedName} onChangeText={setReceivedName} placeholder="Digite o nome de quem enviou" placeholderTextColor="#87949C" style={styles.presetInput} maxLength={70} />
+          <View style={styles.nameInputGroup}>
+            <TextInput value={receivedName} onChangeText={setReceivedName} placeholder="Digite o nome de quem enviou" placeholderTextColor="#87949C" style={styles.presetInput} maxLength={70} />
+            <Pressable onPress={() => generateRandomName("received")} style={({ pressed }) => [styles.randomNameButton, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel="Gerar nome aleatório para Pix recebido" testID="random-name-received-button">
+              <MaterialIcons name="shuffle" size={21} color={colors.teal} />
+            </Pressable>
+          </View>
           <TextInput value={receivedValue} onChangeText={setReceivedValue} onBlur={() => setReceivedValue(formatPixValue(receivedValue))} placeholder="Valor da transação" placeholderTextColor="#87949C" style={styles.presetValueInput} maxLength={15} keyboardType="decimal-pad" />
         </View>
+        <AccountFinalInput number={accountNumber} digit={accountDigit} onNumberChange={setAccountNumber} onDigitChange={setAccountDigit} />
       </View>
       <View style={styles.presetActionPanel}>
         <TouchableOpacity onPress={() => void emitPixDirectly("received")} disabled={isEmitting || isSavingModel} activeOpacity={0.8} style={[styles.directPresetButton, isEmitting && styles.emittingButton]} accessibilityRole="button" accessibilityLabel="Emitir Pix recebido agora" testID="emit-pix-received-button">
@@ -430,9 +432,15 @@ export default function ComposeScreen() {
           </View>
         </View>
         <View style={styles.presetInputsRow}>
-          <TextInput value={sentName} onChangeText={setSentName} placeholder="Digite o nome de quem recebeu" placeholderTextColor="#87949C" style={styles.presetInput} maxLength={70} />
+          <View style={styles.nameInputGroup}>
+            <TextInput value={sentName} onChangeText={setSentName} placeholder="Digite o nome de quem recebeu" placeholderTextColor="#87949C" style={styles.presetInput} maxLength={70} />
+            <Pressable onPress={() => generateRandomName("sent")} style={({ pressed }) => [styles.randomNameButton, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel="Gerar nome aleatório para Pix enviado" testID="random-name-sent-button">
+              <MaterialIcons name="shuffle" size={21} color={colors.navy} />
+            </Pressable>
+          </View>
           <TextInput value={sentValue} onChangeText={setSentValue} onBlur={() => setSentValue(formatPixValue(sentValue))} placeholder="Valor da transação" placeholderTextColor="#87949C" style={styles.presetValueInput} maxLength={15} keyboardType="decimal-pad" />
         </View>
+        <AccountFinalInput number={accountNumber} digit={accountDigit} onNumberChange={setAccountNumber} onDigitChange={setAccountDigit} />
       </View>
       <View style={styles.presetActionPanel}>
         <TouchableOpacity onPress={() => void emitPixDirectly("sent")} disabled={isEmitting || isSavingModel} activeOpacity={0.8} style={[styles.directPresetButton, isEmitting && styles.emittingButton]} accessibilityRole="button" accessibilityLabel="Emitir Pix enviado agora" testID="emit-pix-sent-button">
@@ -477,25 +485,25 @@ export default function ComposeScreen() {
         </View>
       )}
 
-      <View style={styles.previewHeading}>
-        <Text style={styles.sectionTitle}>Pré-visualização</Text>
-        <Text style={styles.nowLabel}><Text style={styles.greenDot}>●</Text> AGORA</Text>
-      </View>
-
-      <View style={styles.previewOuter}>
-        <View style={styles.preview}>
-          <View style={styles.previewIcon}>
-            <MaterialIcons name="notifications-none" size={30} color={colors.white} />
-          </View>
-          <View style={styles.flexCopy}>
-            <View style={styles.previewTop}>
-              <Text style={styles.previewTitle}>{title || "Nome exibido"}</Text>
-              <Text style={styles.previewTime}>agora</Text>
-            </View>
-            <Text style={styles.previewSubtitle}>{subtitle || "O assunto aparecerá aqui antes do envio."}</Text>
-            {!!body && <Text style={styles.previewBody}>{body}</Text>}
-          </View>
+      <View style={styles.modelsHeading}>
+        <View>
+          <Text style={styles.sectionTitle}>Modelos predefinidos</Text>
+          <Text style={styles.sectionLabel}>SALVE PARA USAR DE NOVO</Text>
         </View>
+        <Pressable onPress={handleSaveModel} disabled={isSavingModel || isEmitting} hitSlop={14} accessibilityRole="button" accessibilityLabel="Salvar modelo predefinido" testID="save-template-header-button" style={({ pressed }) => [styles.bookmarkAction, pressed && styles.pressed]}>
+          {isSavingModel ? <ActivityIndicator size="small" color={colors.teal} /> : <MaterialIcons name="bookmark-border" size={27} color={colors.teal} />}
+        </Pressable>
+      </View>
+      <View style={styles.modelsCard}>
+        <View style={styles.modelRow}>
+          <TextInput value={modelName} onChangeText={(value) => { setModelName(value); setSaveMessage(""); }} placeholder="Nome do modelo (opcional)" placeholderTextColor="#87949C" style={styles.modelInput} maxLength={40} />
+          <Pressable onPress={handleSaveModel} disabled={isSavingModel || isEmitting || !canSaveModel} hitSlop={12} style={({ pressed }) => [styles.saveButton, canSaveModel ? styles.saveReady : styles.saveDisabled, (pressed || isSavingModel) && styles.pressed]} accessibilityRole="button" accessibilityLabel={isSavingModel ? "Salvando modelo" : "Salvar modelo"} testID="save-template-button">
+            {isSavingModel ? <ActivityIndicator size="small" color={colors.white} /> : <MaterialIcons name="bookmark" size={23} color={colors.white} />}
+            <Text style={styles.saveText}>{isSavingModel ? "Salvando…" : "Salvar"}</Text>
+          </Pressable>
+        </View>
+        <Text style={styles.modelHint}>{editingTemplateId ? "Edite os campos e salve para atualizar este modelo." : "Seus modelos salvos aparecerão aqui."}</Text>
+        {!!saveMessage && <View style={[styles.saveMessageCard, saveMessage.startsWith("Informe") && styles.saveMessageError]} accessibilityLiveRegion="polite"><View style={[styles.saveMessageIcon, saveMessage.startsWith("Informe") && styles.saveMessageErrorIcon]}><MaterialIcons name={saveMessage.startsWith("Informe") ? "priority-high" : "check"} size={17} color={colors.white} /></View><Text style={[styles.saveMessage, saveMessage.startsWith("Informe") && styles.saveMessageErrorText]}>{saveMessage}</Text></View>}
       </View>
 
       <View style={styles.presetActionPanel}>
@@ -613,9 +621,10 @@ const styles = StyleSheet.create({
   presetTitle: { color: colors.ink, fontSize: 17, fontWeight: "900" },
   presetDescription: { color: colors.muted, fontSize: 13, marginTop: 3 },
   presetInputsRow: { flexDirection: "row", gap: 8 },
-  presetInput: { flex: 1, minWidth: 0, height: 48, borderWidth: 1, borderColor: colors.border, borderRadius: 14, paddingHorizontal: 12, color: colors.ink, fontSize: 13, backgroundColor: "#FCFCFC" },
+  nameInputGroup: { flex: 1, minWidth: 0, height: 48, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: colors.border, borderRadius: 14, backgroundColor: "#FCFCFC", overflow: "hidden" },
+  presetInput: { flex: 1, minWidth: 0, height: 46, paddingHorizontal: 12, color: colors.ink, fontSize: 13 },
+  randomNameButton: { width: 42, height: 46, alignItems: "center", justifyContent: "center", borderLeftWidth: 1, borderLeftColor: colors.border, backgroundColor: "#F0FAF8" },
   presetValueInput: { width: 94, height: 48, borderWidth: 1, borderColor: colors.border, borderRadius: 14, paddingHorizontal: 10, color: colors.ink, fontSize: 13, backgroundColor: "#FCFCFC" },
-
   applyPresetButton: { width: "100%", height: 48, borderRadius: 14, backgroundColor: colors.teal, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   directPresetButton: { width: "100%", height: 54, marginBottom: 10, borderRadius: 15, backgroundColor: "#E87808", borderWidth: 1, borderColor: "#D76600", alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   directPresetText: { color: colors.white, fontSize: 15, fontWeight: "900" },
@@ -656,7 +665,8 @@ const styles = StyleSheet.create({
   greenDot: { color: colors.green, fontSize: 16 },
   previewOuter: { backgroundColor: colors.navy, borderRadius: 28, padding: 12 },
   preview: { borderWidth: 1, borderColor: "#506A7A", borderRadius: 23, padding: 17, flexDirection: "row", gap: 13 },
-  previewIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.teal, alignItems: "center", justifyContent: "center" },
+  previewIcon: { width: 52, height: 52, borderRadius: 16, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  previewLogo: { width: 52, height: 52, borderRadius: 16 },
   previewTop: { flexDirection: "row", justifyContent: "space-between", gap: 5 },
   previewTitle: { color: colors.white, fontSize: 16, fontWeight: "800", flex: 1 },
   previewTime: { color: "#C6D7E1", fontSize: 13 },

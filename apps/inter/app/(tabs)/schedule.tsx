@@ -7,8 +7,13 @@ import { ScreenContainer } from "@/components/screen-container";
 import { AnimatedScreen } from "@/components/animated-screen";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useNotificationStore, type NotificationRecurrence, type NotificationTemplate } from "@/lib/notification-store";
+import { formatNotificationTime } from "@/lib/format-notification-time";
+import { RANDOM_BRAZILIAN_NAMES } from "@/constants/random-names";
+import { AccountFinalInput } from "@/components/account-final-input";
+import { formatAccountFinal } from "@/lib/pix-account";
 
 const teal = "#0E8278";
+const appIcon = require("@/assets/images/icon.png");
 
 function loadDateTimePicker() {
   if (Platform.OS === "web") return null;
@@ -53,6 +58,11 @@ function formatPixValue(value: string): string {
   return `${integerDigits.replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${centsDigits}`;
 }
 
+
+function pickRandomBrazilianName(): string {
+  return RANDOM_BRAZILIAN_NAMES[Math.floor(Math.random() * RANDOM_BRAZILIAN_NAMES.length)] ?? "";
+}
+
 export default function ScheduleScreen() {
   const { historyTitle, historySubtitle, historyBody, historyImageUri } = useLocalSearchParams<{ historyTitle?: string; historySubtitle?: string; historyBody?: string; historyImageUri?: string }>();
   const { schedule, records, selectedImage, refreshScheduled, clearScheduled, templates, saveTemplate, removeTemplate, refreshTemplates } = useNotificationStore();
@@ -67,6 +77,8 @@ export default function ScheduleScreen() {
   const [repeatWeekday, setRepeatWeekday] = useState(() => new Date(Date.now() + 5 * 60_000).getDay() + 1);
   const [receivedName, setReceivedName] = useState("");
   const [receivedValue, setReceivedValue] = useState("");
+  const [accountNumber, setAccountNumber] = useState("15448");
+  const [accountDigit, setAccountDigit] = useState("3");
   const [sentName, setSentName] = useState("");
   const [sentValue, setSentValue] = useState("");
   const [draftImageUri, setDraftImageUri] = useState<string>();
@@ -81,6 +93,13 @@ export default function ScheduleScreen() {
   const weekdayOptions = [{ value: 1, label: "Dom" }, { value: 2, label: "Seg" }, { value: 3, label: "Ter" }, { value: 4, label: "Qua" }, { value: 5, label: "Qui" }, { value: 6, label: "Sex" }, { value: 7, label: "Sáb" }];
   const recurrenceLabel = recurrence === "daily" ? "Todos os dias" : recurrence === "weekly" ? `Toda semana, ${weekdayOptions.find((item) => item.value === repeatWeekday)?.label ?? "dia selecionado"}` : "Uma vez";
   const DateTimePickerComponent = pickerMode ? loadDateTimePicker() : null;
+  const previewPayload = title.trim() || body.trim()
+    ? { title: title.trim() || "Nome exibido", subtitle: subtitle.trim() || "O assunto aparecerá aqui antes do envio.", body: body.trim() }
+    : receivedName.trim() && receivedValue.trim()
+      ? { title: "Pix recebido", subtitle: "Notificação de valor creditado.", body: `${receivedName.trim()} te enviou um Pix de R$ ${formatPixValue(receivedValue)} creditado na sua conta final ***${formatAccountFinal(accountNumber, accountDigit)}.` }
+      : sentName.trim() && sentValue.trim()
+        ? { title: "Pix enviado", subtitle: "Notificação de transferência realizada.", body: `Você fez um Pix no valor de R$ ${formatPixValue(sentValue)} para ${sentName.trim()}, conta final ***${formatAccountFinal(accountNumber, accountDigit)}.` }
+        : { title: "Nome exibido", subtitle: "O assunto aparecerá aqui antes do envio.", body: "" };
 
   useEffect(() => {
     if (historyTitle || historySubtitle || historyBody) {
@@ -101,8 +120,8 @@ export default function ScheduleScreen() {
       return null;
     }
     return kind === "received"
-      ? { title: "Pix recebido", subtitle: "", body: `${name} te enviou um Pix de R$ ${value} creditado na sua conta final ***15448-3.` }
-      : { title: "Pix enviado", subtitle: "", body: `Você fez um Pix no valor de R$ ${value} para ${name}.` };
+      ? { title: "Pix recebido", subtitle: "", body: `${name} te enviou um Pix de R$ ${value} creditado na sua conta final ***${formatAccountFinal(accountNumber, accountDigit)}.` }
+      : { title: "Pix enviado", subtitle: "", body: `Você fez um Pix no valor de R$ ${value} para ${name}, conta final ***${formatAccountFinal(accountNumber, accountDigit)}.` };
   };
 
   const applyPixPreset = (kind: "received" | "sent") => {
@@ -113,6 +132,12 @@ export default function ScheduleScreen() {
     setTitle(payload.title);
     setSubtitle(payload.subtitle);
     setBody(payload.body);
+  };
+
+  const generateRandomName = (kind: "received" | "sent") => {
+    const name = pickRandomBrazilianName();
+    if (kind === "received") setReceivedName(name);
+    else setSentName(name);
   };
 
   const schedulePixDirectly = async (kind: "received" | "sent") => {
@@ -237,6 +262,20 @@ export default function ScheduleScreen() {
       <AnimatedScreen>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.heading}>Agendar Notificação</Text>
+        <View style={styles.previewHeading}>
+          <Text style={styles.previewSectionTitle}>Pré-visualização</Text>
+          <Text style={styles.nowLabel}><Text style={styles.greenDot}>●</Text> AGORA</Text>
+        </View>
+        <View style={styles.previewOuter}>
+          <View style={styles.preview}>
+            <View style={styles.previewIcon}><Image source={appIcon} style={styles.previewLogo} /></View>
+            <View style={{ flex: 1 }}>
+              <View style={styles.previewTop}><Text style={styles.previewTitle}>{previewPayload.title}</Text><Text style={styles.previewTime}>agora</Text></View>
+              <Text style={styles.previewSubtitle}>{previewPayload.subtitle}</Text>
+              {!!previewPayload.body && <Text style={styles.previewBody}>{previewPayload.body}</Text>}
+            </View>
+          </View>
+        </View>
         <Text style={styles.modelLabel}>Modelos rápidos</Text>
         <Text style={styles.modelHint}>EDITE E APLIQUE</Text>
 
@@ -246,6 +285,11 @@ export default function ScheduleScreen() {
           value={receivedValue}
           onNameChange={setReceivedName}
           onValueChange={setReceivedValue}
+          accountNumber={accountNumber}
+          accountDigit={accountDigit}
+          onAccountNumberChange={setAccountNumber}
+          onAccountDigitChange={setAccountDigit}
+          onRandomName={() => generateRandomName("received")}
           onSchedule={() => void schedulePixDirectly("received")}
           onApply={() => applyPixPreset("received")}
         />
@@ -255,6 +299,11 @@ export default function ScheduleScreen() {
           value={sentValue}
           onNameChange={setSentName}
           onValueChange={setSentValue}
+          accountNumber={accountNumber}
+          accountDigit={accountDigit}
+          onAccountNumberChange={setAccountNumber}
+          onAccountDigitChange={setAccountDigit}
+          onRandomName={() => generateRandomName("sent")}
           onSchedule={() => void schedulePixDirectly("sent")}
           onApply={() => applyPixPreset("sent")}
         />
@@ -365,7 +414,7 @@ export default function ScheduleScreen() {
   );
 }
 
-function QuickPresetCard({ kind, name, value, onNameChange, onValueChange, onSchedule, onApply }: { kind: "received" | "sent"; name: string; value: string; onNameChange: (value: string) => void; onValueChange: (value: string) => void; onSchedule: () => void; onApply: () => void }) {
+function QuickPresetCard({ kind, name, value, accountNumber, accountDigit, onNameChange, onValueChange, onAccountNumberChange, onAccountDigitChange, onRandomName, onSchedule, onApply }: { kind: "received" | "sent"; name: string; value: string; accountNumber: string; accountDigit: string; onNameChange: (value: string) => void; onValueChange: (value: string) => void; onAccountNumberChange: (value: string) => void; onAccountDigitChange: (value: string) => void; onRandomName: () => void; onSchedule: () => void; onApply: () => void }) {
   const received = kind === "received";
   return <>
     <View style={styles.presetsCard}>
@@ -374,9 +423,15 @@ function QuickPresetCard({ kind, name, value, onNameChange, onValueChange, onSch
         <View style={{ flex: 1 }}><Text style={styles.presetTitle}>Pix {received ? "recebido" : "enviado"}</Text><Text style={styles.presetDescription}>{received ? "Notificação de valor creditado." : "Notificação de transferência realizada."}</Text></View>
       </View>
       <View style={styles.presetInputsRow}>
-        <TextInput value={name} onChangeText={onNameChange} placeholder={received ? "Digite o nome de quem enviou" : "Digite o nome de quem recebeu"} placeholderTextColor="#87949C" style={styles.presetInput} maxLength={70} />
+        <View style={styles.nameInputGroup}>
+          <TextInput value={name} onChangeText={onNameChange} placeholder={received ? "Digite o nome de quem enviou" : "Digite o nome de quem recebeu"} placeholderTextColor="#87949C" style={styles.presetInput} maxLength={70} />
+          <Pressable onPress={onRandomName} style={({ pressed }) => [styles.randomNameButton, pressed && { opacity: 0.7 }]} accessibilityRole="button" accessibilityLabel={`Gerar nome aleatório para Pix ${received ? "recebido" : "enviado"}`} testID={`random-name-schedule-${kind}-button`}>
+            <MaterialIcons name="shuffle" size={23} color={received ? teal : "#163D59"} />
+          </Pressable>
+        </View>
         <TextInput value={value} onChangeText={onValueChange} onBlur={() => onValueChange(formatPixValue(value))} placeholder="Valor da transação" placeholderTextColor="#87949C" style={styles.presetValueInput} maxLength={15} keyboardType="decimal-pad" />
       </View>
+      <AccountFinalInput number={accountNumber} digit={accountDigit} onNumberChange={onAccountNumberChange} onDigitChange={onAccountDigitChange} />
     </View>
     <View style={styles.presetActionPanel}>
       <TouchableOpacity onPress={onSchedule} activeOpacity={0.8} style={styles.directPresetButton} accessibilityRole="button" accessibilityLabel={`Agendar Pix ${received ? "recebido" : "enviado"}`}>
@@ -407,15 +462,15 @@ function PendingCard({ item }: { item: import("@/lib/notification-store").Notifi
   const openEditor = () => { setEditTitle(item.title); setEditSubtitle(item.subtitle); setEditBody(item.body); setEditing(true); };
   const saveEdit = async () => { const nextBody = editBody.trim(); if (!nextBody) { Alert.alert("Mensagem obrigatória", "Informe a mensagem da notificação."); return; } setSaving(true); try { await updateScheduled(item, { title: editTitle.trim() || "Notificação", subtitle: editSubtitle.trim(), body: nextBody, imageUri: item.imageUri }); setEditing(false); Alert.alert("Agendamento atualizado", "O conteúdo da notificação foi alterado com sucesso."); } catch (error) { Alert.alert("Não foi possível atualizar", error instanceof Error ? error.message : "Tente novamente."); } finally { setSaving(false); } };
   return <>
-    <View style={styles.pending}><View style={styles.pendingTop}><Image source={require("@/assets/images/icon.png")} style={styles.brandImage} /><View style={{ flex: 1 }}><Text style={styles.pendingTitle}>{item.title}</Text>{item.subtitle ? <Text style={styles.pendingSubtitle}>{item.subtitle}</Text> : null}<Text style={styles.pendingBody}>{item.body}</Text></View></View><Text style={styles.pendingDate}>{formatPendingRecurrence(item)}{item.scheduledAt ? ` • ${new Date(item.scheduledAt).toLocaleString("pt-BR")}` : ""}</Text>
+    <View style={styles.pending}><View style={styles.pendingTop}><Image source={require("@/assets/images/icon.png")} style={styles.brandImage} /><View style={{ flex: 1 }}><Text style={styles.pendingTitle}>{item.title}</Text>{item.subtitle ? <Text style={styles.pendingSubtitle}>{item.subtitle}</Text> : null}<Text style={styles.pendingBody}>{item.body}</Text></View></View><Text style={styles.pendingDate}>{formatPendingRecurrence(item)}{item.scheduledAt ? ` • ${formatNotificationTime(item.scheduledAt)}` : ""}</Text>
 <View style={styles.actions}><Pressable onPress={openEditor} style={styles.secondary}><IconSymbol name="square.and.pencil" size={17} color={teal} /><Text style={styles.secondaryText}>Editar</Text></Pressable><Pressable onPress={() => void cancel(item)} style={styles.secondary}><Text style={styles.secondaryText}>Cancelar</Text></Pressable><Pressable onPress={() => void remove(item)} style={styles.delete}><IconSymbol name="trash" size={19} color="#B44B47" /><Text style={{ color: "#B44B47", fontWeight: "800" }}>Excluir</Text></Pressable></View></View>
-    <Modal visible={editing} transparent animationType="slide" onRequestClose={() => !saving && setEditing(false)}><View style={styles.modalBackdrop}><View style={styles.modalCard}><Text style={styles.modalTitle}>Editar agendamento</Text><Text style={styles.modalDate}>{item.scheduledAt ? `Será enviado em ${new Date(item.scheduledAt).toLocaleString("pt-BR")}` : ""}</Text><Field label="Título" value={editTitle} onChangeText={setEditTitle} placeholder="Título da notificação" /><Field label="Subtítulo (Opcional)" value={editSubtitle} onChangeText={setEditSubtitle} placeholder="Subtítulo da notificação" /><Field label="Mensagem" value={editBody} onChangeText={setEditBody} placeholder="Mensagem da notificação" multiline /><View style={styles.modalActions}><Pressable disabled={saving} onPress={() => setEditing(false)} style={styles.modalCancel}><Text style={styles.modalCancelText}>Cancelar</Text></Pressable><Pressable disabled={saving} onPress={() => void saveEdit()} style={[styles.modalSave, saving && { opacity: 0.65 }]}><Text style={styles.modalSaveText}>{saving ? "Salvando..." : "Salvar"}</Text></Pressable></View></View></View></Modal>
+    <Modal visible={editing} transparent animationType="slide" onRequestClose={() => !saving && setEditing(false)}><View style={styles.modalBackdrop}><View style={styles.modalCard}><Text style={styles.modalTitle}>Editar agendamento</Text><Text style={styles.modalDate}>{item.scheduledAt ? `Será enviado ${formatNotificationTime(item.scheduledAt)}` : ""}</Text><Field label="Título" value={editTitle} onChangeText={setEditTitle} placeholder="Título da notificação" /><Field label="Subtítulo (Opcional)" value={editSubtitle} onChangeText={setEditSubtitle} placeholder="Subtítulo da notificação" /><Field label="Mensagem" value={editBody} onChangeText={setEditBody} placeholder="Mensagem da notificação" multiline /><View style={styles.modalActions}><Pressable disabled={saving} onPress={() => setEditing(false)} style={styles.modalCancel}><Text style={styles.modalCancelText}>Cancelar</Text></Pressable><Pressable disabled={saving} onPress={() => void saveEdit()} style={[styles.modalSave, saving && { opacity: 0.65 }]}><Text style={styles.modalSaveText}>{saving ? "Salvando..." : "Salvar"}</Text></Pressable></View></View></View></Modal>
   </>;
 }
 
 const styles = StyleSheet.create({
   content: { padding: 20, paddingBottom: 40, gap: 16 },
-  heading: { color: ink, fontSize: 32, fontWeight: "900", marginTop: 8, marginBottom: 8 },
+  heading: { color: ink, fontSize: 23, lineHeight: 27, fontWeight: "900", marginTop: 8, marginBottom: 8 },
   label: { color: ink, fontSize: 17, fontWeight: "800", marginBottom: 8 },
   modelLabel: { color: ink, fontSize: 24, fontWeight: "900", marginTop: 2, marginBottom: -9 },
   modelHint: { color: muted, fontSize: 13, letterSpacing: 2, fontWeight: "800", marginBottom: 0 },
@@ -423,11 +478,13 @@ const styles = StyleSheet.create({
   presetHeader: { flexDirection: "row", alignItems: "center", gap: 14 },
   presetIcon: { width: 58, height: 58, borderRadius: 18, backgroundColor: teal, alignItems: "center", justifyContent: "center" },
   presetIconSent: { backgroundColor: "#163D59" },
-  presetTitle: { color: ink, fontSize: 24, fontWeight: "900" },
-  presetDescription: { color: muted, fontSize: 16, marginTop: 3 },
+  presetTitle: { color: ink, fontSize: 17, fontWeight: "800" },
+  presetDescription: { color: muted, fontSize: 14, lineHeight: 19, marginTop: 3 },
   presetInputsRow: { flexDirection: "row", gap: 12 },
-  presetInput: { flex: 1, minWidth: 0, flexShrink: 1, minHeight: 58, borderWidth: 1, borderColor: border, borderRadius: 18, paddingHorizontal: 16, color: ink, fontSize: 16 },
-  presetValueInput: { width: 118, minWidth: 0, flexShrink: 1, minHeight: 58, borderWidth: 1, borderColor: border, borderRadius: 18, paddingHorizontal: 12, color: ink, fontSize: 16 },
+  nameInputGroup: { flex: 1, minWidth: 0, flexShrink: 1, minHeight: 58, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: border, borderRadius: 18, overflow: "hidden" },
+  presetInput: { flex: 1, minWidth: 0, height: 56, paddingHorizontal: 16, color: ink, fontSize: 17 },
+  randomNameButton: { width: 50, height: 56, alignItems: "center", justifyContent: "center", borderLeftWidth: 1, borderLeftColor: border, backgroundColor: "#F0FAF8" },
+  presetValueInput: { width: 118, minWidth: 0, flexShrink: 1, minHeight: 58, borderWidth: 1, borderColor: border, borderRadius: 18, paddingHorizontal: 12, color: ink, fontSize: 17 },
   presetActionPanel: { backgroundColor: "#F4FBFC", borderWidth: 1, borderColor: border, borderRadius: 22, padding: 13, gap: 12 },
   directPresetButton: { minHeight: 58, borderRadius: 18, backgroundColor: orange, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   directPresetText: { color: "#FFF", fontSize: 17, fontWeight: "900", textAlign: "center" },
@@ -452,7 +509,7 @@ const styles = StyleSheet.create({
 
   pickerBackdrop: { flex: 1, justifyContent: "center", padding: 20, backgroundColor: "rgba(18,27,36,0.45)" }, pickerCard: { backgroundColor: "#FFF", borderRadius: 26, padding: 20, alignItems: "center", gap: 14 }, pickerFallback: { color: muted, fontSize: 15, lineHeight: 21, textAlign: "center", paddingVertical: 24 }, pickerDone: { width: "100%", minHeight: 52, borderRadius: 16, backgroundColor: teal, alignItems: "center", justifyContent: "center" }, pickerDoneText: { color: "#FFF", fontSize: 16, fontWeight: "900" },
   customModelsHeader: { flexDirection: "row", alignItems: "center", marginTop: 4 },
-  customModelsTitle: { color: ink, fontSize: 22, fontWeight: "900" },
+  customModelsTitle: { color: ink, fontSize: 17, fontWeight: "900" },
   customModelsEmpty: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#F6FBFC", borderWidth: 1, borderColor: border, borderRadius: 18, padding: 15 },
   customModelsEmptyText: { flex: 1, color: muted, fontSize: 14, lineHeight: 19 },
   customModelCard: { backgroundColor: "#FFF", borderWidth: 1, borderColor: border, borderRadius: 20, padding: 15, gap: 13 },
@@ -468,6 +525,19 @@ const styles = StyleSheet.create({
   customModelDeleteText: { color: "#B44B47", fontSize: 13, fontWeight: "900" },
   selectedSummary: { backgroundColor: "#FFF", borderWidth: 1, borderColor: border, borderRadius: 18, padding: 16, gap: 4 },
   summaryTitle: { color: ink, fontSize: 16, fontWeight: "900" }, summaryBody: { color: muted, fontSize: 14, lineHeight: 20 },
+  previewHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 2 },
+  previewSectionTitle: { color: ink, fontSize: 17, fontWeight: "900" },
+  nowLabel: { color: muted, letterSpacing: 2, fontSize: 11, fontWeight: "800" },
+  greenDot: { color: "#3CA77A", fontSize: 16 },
+  previewOuter: { backgroundColor: "#102F49", borderRadius: 28, padding: 12 },
+  preview: { borderWidth: 1, borderColor: "#506A7A", borderRadius: 23, padding: 17, flexDirection: "row", gap: 13 },
+  previewIcon: { width: 52, height: 52, borderRadius: 16, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  previewLogo: { width: 52, height: 52, borderRadius: 16 },
+  previewTop: { flexDirection: "row", justifyContent: "space-between", gap: 5 },
+  previewTitle: { color: "#FFF", fontSize: 16, fontWeight: "800", flex: 1 },
+  previewTime: { color: "#C6D7E1", fontSize: 13 },
+  previewSubtitle: { color: "#D8E4EA", fontSize: 14, lineHeight: 19, marginTop: 4 },
+  previewBody: { color: "#D8E4EA", fontSize: 14, lineHeight: 19, marginTop: 3 },
   button: { minHeight: 64, borderRadius: 22, backgroundColor: teal, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 10, marginTop: 2 }, buttonText: { color: "#FFF", fontSize: 19, fontWeight: "900" },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 14 }, section: { color: ink, fontSize: 24, fontWeight: "900" },
   refreshButton: { flexDirection: "row", alignItems: "center", gap: 5, paddingVertical: 7, paddingHorizontal: 9, borderWidth: 1, borderColor: teal, borderRadius: 12, backgroundColor: "#DFF3F1" }, refreshText: { color: teal, fontSize: 13, fontWeight: "800" },
