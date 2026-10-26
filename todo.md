@@ -805,3 +805,49 @@
 - [x] Incrementar para Inter 1.2.82/build 202.
 - [x] Gerar e auditar a IPA pela Action 33020848587 no commit `6ceab8c`; Info.plist 1.2.82/202 e ZIP aprovados.
 - [ ] Instalar a IPA 1.2.82/build 202 no SideStore e confirmar fisicamente se o espaçamento da grade, o divisor e a distância até os botões ficaram iguais ao projeto antigo.
+
+
+# Correção urgente do botão inferior — Inter 1.2.83/build 203
+- [x] Separar o contorno e o texto do botão `Realizar novo Pix` da camada de toque, para não depender da renderização visual do `Pressable` no iOS.
+- [x] Preservar a ação de retorno à tela de composição e destacar o estado pressionado com fundo laranja suave.
+- [x] Incrementar a versão para Inter 1.2.83/build 203, permitindo substituir a instalação anterior no iPhone.
+- [x] Validar TypeScript e testes; lint sem erros, com avisos preexistentes em outros arquivos.
+- [ ] Gerar e auditar IPA 1.2.83/build 203 e instalar no iPhone para comparar com a referência física.
+
+
+# Fidelidade ao print do comprovante — Inter 1.2.84/build 204
+- [x] Comparar as capturas autenticadas da build 203 e da referência enviada em 26/10/2026.
+- [x] Reduzir o conteúdo extra para manter visíveis Nome, CPF/CNPJ e Instituição, como na referência.
+- [x] Remover a linha Identificador e a Chave Pix; renomear a data para Data do pagamento.
+- [x] Manter visíveis no rodapé fixo os dois botões, laranja Compartilhar comprovante e contornado Realizar novo Pix.
+- [x] Reservar altura explícita para os dois botões e preservar a camada de toque nativa no botão contornado.
+- [x] Incrementar para Inter 1.2.84/build 204; validar TypeScript, testes e lint antes de gerar a IPA.
+- [ ] Instalar e comparar fisicamente a build 204 no iPhone.
+
+
+# Restauração dos detalhes inferiores após conferência do print — Inter 1.2.85/build 205
+- [x] Restaurar a Chave Pix e a seção “Quem pagou” no conteúdo rolável; não remover esses dados ao ajustar a área visível.
+- [x] Manter “Quem recebeu” e os três campos na ordem e posição do print, com os dois botões preservados no rodapé fixo.
+- [x] Ajustar o ícone de início para contornado e o divisor para tracejado conforme a referência.
+- [ ] Validar e publicar a IPA 1.2.85/build 205; conferir a instalação em iPhone ainda depende de teste pelo usuário.
+
+
+# Botão de compartilhar ainda ausente — Inter 1.2.86/build 206
+- [x] Recriar o botão laranja usando uma View nativa com o mesmo padrão de moldura + Pressable absoluto usado pelo botão Realizar novo Pix que está visível.
+- [x] Fixar o rodapé acima da ScrollView com zIndex/elevation e deixar espaço inferior rolável para não ocultar dados.
+- [ ] Validar e publicar a build 1.2.86/206; usuário precisa confirmar visualmente no aparelho.
+
+
+# Alinhamento fino com o comprovante original — Inter 1.2.87/build 207
+- [x] Comparar as capturas IMG_0129 e IMG_0122; confirmar que os dois botões já aparecem na atual.
+- [x] Reduzir a altura dos botões de 52 para 48 pt e baixar a área inferior aproximadamente 20–24 pt para corresponder à referência.
+- [x] Usar o ícone de início contornado `home-outline`.
+- [ ] Validar e publicar build 207; confirmar visualmente no aparelho após instalação.
+
+
+# Comparação dos vídeos atual/original — Inter 1.2.89/build 209
+- [x] Comparar estado inicial e rolagem; confirmar rodapé fixo e seções “Quem recebeu”/“Quem pagou”.
+- [x] Remover “Chave Pix” da interface, pois não existe no vídeo de referência; preservar dados subjacentes do recibo.
+- [x] Trocar o ícone de casa pelo contorno compatível com a referência, reduzir ligeiramente as fontes dos botões e deslocar “Sobre a transação” para cima.
+- [x] Validar a IPA 1.2.89/build 209 e arquivá-la em `apps-backup`; Action, integridade e auditoria aprovadas.
+- [ ] Instalar no SideStore e validar fisicamente no iPhone.
