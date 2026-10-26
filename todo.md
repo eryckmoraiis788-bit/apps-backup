@@ -849,5 +849,11 @@
 - [x] Comparar estado inicial e rolagem; confirmar rodapé fixo e seções “Quem recebeu”/“Quem pagou”.
 - [x] Remover “Chave Pix” da interface, pois não existe no vídeo de referência; preservar dados subjacentes do recibo.
 - [x] Trocar o ícone de casa pelo contorno compatível com a referência, reduzir ligeiramente as fontes dos botões e deslocar “Sobre a transação” para cima.
-- [x] Validar a IPA 1.2.89/build 209 e arquivá-la em `apps-backup`; Action, integridade e auditoria aprovadas.
-- [ ] Instalar no SideStore e validar fisicamente no iPhone.
+- [ ] Validar e publicar a build 209.
+
+
+# Implementação do Pix recebido — Inter 1.2.90/build 210
+- [x] Comparar cuidadosamente o vídeo de referência e implementar o layout próprio de Pix recebido.
+- [x] Adicionar categoria e descrição locais, cópia do ID e ação “Devolver Pix” apenas demonstrativa (sem movimentação financeira).
+- [x] Validar TypeScript, 22 testes, Expo config e IPA iOS 1.2.90/210; arquivar com auditoria e SHA-256.
+- [ ] Instalar no SideStore e testar visualmente no iPhone.

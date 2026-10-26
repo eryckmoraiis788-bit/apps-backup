@@ -4,13 +4,13 @@ Este repositório privado centraliza cópias de segurança do aplicativo Inter. 
 
 ## Versão de teste atual
 
-A versão de teste atual é a **Inter 1.2.89/build 209**, compilada nativamente após comparar a tela do comprovante com os vídeos enviados. A linha `Chave Pix`, ausente na referência, não é exibida; a seção `Quem pagou` e os dois botões permanecem. Também foram refinados o ícone de início, a posição da primeira seção e os tamanhos dos textos dos botões.
+A versão de teste atual é a **Inter 1.2.90/build 210**, com uma tela própria de Pix recebido baseada no novo vídeo: remetente, categoria editável, ID copiável, descrição local e ação “Devolver Pix” demonstrativa, sem transferência real. O comprovante de Pix enviado foi preservado.
 
-A IPA está em [`apps/inter/Inter-1.2.89-build-209.ipa`](./apps/inter/Inter-1.2.89-build-209.ipa). O [relatório técnico](./apps/inter/IPA_AUDIT_1.2.89-build-209.md) registra a auditoria do pacote; o [manifesto](./apps/inter/BACKUP_VERSION.md) contém o hash e o estado de validação. A cópia do código-fonte em `apps/inter` também foi sincronizada com o projeto `iOS-App`.
+A IPA está em [`apps/inter/Inter-1.2.90-build-210.ipa`](./apps/inter/Inter-1.2.90-build-210.ipa). O [relatório técnico](./apps/inter/IPA_AUDIT_1.2.90-build-210.md) registra a auditoria do pacote; o [manifesto](./apps/inter/BACKUP_VERSION.md) contém o hash e o estado de validação. O código-fonte nas raízes compiladas pelo workflow e em `apps/inter` foi sincronizado com o projeto `iOS-App`.
 
-A [GitHub Action 40377257886](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/40377257886) terminou com sucesso. O pacote passou no teste de integridade ZIP e o `Info.plist` confirma bundle ID `com.app.notificacaoios`, versão 1.2.89, build 209 e iOS mínimo 15.1. SHA-256: `49ecd469330c805a1404b9249e094cc3eab2737c6b3662d61640fae294f8306c`.
+A [GitHub Action 40383659797](https://github.com/eryckmoraiis788-bit/iOS-App/actions/runs/40383659797) terminou com sucesso. O pacote passou no teste de integridade ZIP e o `Info.plist` confirma bundle ID `com.app.notificacaoios`, versão 1.2.90, build 210 e iOS mínimo 15.1. SHA-256: `e054d94023b180816161d1c24ce7419a7ea9287029934ae58db5cb52a249553e`.
 
-A IPA 1.2.89/build 209 foi compilada, auditada e arquivada como versão de teste para o SideStore; **a validação física no iPhone ainda está pendente**. A build 202 e as versões anteriores continuam preservadas. A **Inter 1.2.65/build 185** permanece como referência geral aprovada no iPhone.
+A IPA 1.2.90/build 210 foi compilada, auditada e arquivada como versão de teste para o SideStore; **a validação física no iPhone ainda está pendente**. A build 209 e as versões anteriores continuam preservadas. A **Inter 1.2.65/build 185** permanece como referência geral aprovada no iPhone.
 
 ## Rollbacks preservados
 
@@ -18,8 +18,10 @@ A **Inter 1.2.65/build 185** permanece preservada como rollback seguro aprovado 
 
 | Arquivo | Finalidade |
 |---|---|
-| `apps/inter/Inter-1.2.89-build-209.ipa` | IPA nativa de teste após comparação com os vídeos; teste físico pendente |
-| `apps/inter/IPA_AUDIT_1.2.89-build-209.md` | Auditoria da build 209, metadados, checks e SHA-256 |
+| `apps/inter/Inter-1.2.90-build-210.ipa` | IPA nativa de teste com a nova tela de Pix recebido; teste físico pendente |
+| `apps/inter/IPA_AUDIT_1.2.90-build-210.md` | Auditoria da build 210, metadados, checks e SHA-256 |
+| `apps/inter/Inter-1.2.89-build-209.ipa` | Rollback preservado após a nova tela de Pix recebido |
+| `apps/inter/IPA_AUDIT_1.2.89-build-209.md` | Auditoria preservada da build 209, metadados, checks e SHA-256 |
 | `apps/inter/Inter-1.2.82-build-202.ipa` | IPA nativa de teste com espaçamento refinado e divisor tracejado |
 | `apps/inter/IPA_AUDIT_1.2.82-build-202.md` | Auditoria da build 202 e metadados confirmados |
 | `apps/inter/Inter-1.2.81-build-201.ipa` | Rollback preservado da linha visual fixa e overlay de toque |
