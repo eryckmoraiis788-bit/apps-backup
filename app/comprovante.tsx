@@ -77,7 +77,10 @@ export default function ReceiptDetailScreen() {
     );
   }
 
-  const isReceivedPix = record.title.trim().toLowerCase() === "pix recebido";
+  // Notification titles can be localized or include a short sender suffix.
+  // Keep the received-Pix detail screen selected for all such variants.
+  const normalizedRecordTitle = record.title.trim().toLocaleLowerCase("pt-BR");
+  const isReceivedPix = normalizedRecordTitle.includes("pix recebido");
   const receiptTimestamp = receipt.eventAt;
   const recipientName = formatReceiptPersonName(receipt.recipientName);
   const receivedSenderName = formatReceiptPersonName(record.senderName?.trim() || receipt.recipientName);
@@ -295,13 +298,33 @@ export default function ReceiptDetailScreen() {
                 <Text style={styles.receivedSectionTitle}>Quem enviou</Text>
                 <ReceivedInfoRow label="Nome" value={receivedSenderName} />
                 <ReceivedInfoRow label="CPF/CNPJ" value={receivedSenderDocument} />
-                <ReceivedInfoRow label="Instituição" value={receipt.institution.toUpperCase()} />
+                <ReceivedInstitutionInfoRow
+                  value={receipt.institution.toUpperCase()}
+                  onPress={toggleInstitutionPicker}
+                  onLongPress={() => void randomInstitution()}
+                />
+                {institutionPickerOpen && (
+                  <View style={styles.receivedInstitutionOptions} accessibilityRole="menu">
+                    {institutionOptions.map((institution) => (
+                      <Pressable
+                        key={institution}
+                        onPress={() => void selectInstitution(institution)}
+                        style={({ pressed }) => [styles.receivedInstitutionOption, pressed && styles.rowPressed]}
+                        accessibilityRole="menuitem"
+                        accessibilityState={{ selected: receipt.institution === institution }}
+                        accessibilityLabel={`Selecionar ${institution}`}
+                      >
+                        <Text style={[styles.receivedInstitutionOptionText, receipt.institution === institution && styles.institutionOptionSelected]}>{institution}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                )}
               </View>
 
               <View style={styles.receivedDivider} accessibilityElementsHidden />
               <View style={styles.receivedReturnFrame}>
                 <Text style={styles.receivedReturnText}>Devolver Pix</Text>
-                <MaterialCommunityIcons name="chevron-right" size={25} color={colors.orange} />
+                <MaterialCommunityIcons name="chevron-right" size={25} color={colors.orange} style={styles.receivedReturnChevron} />
                 <Pressable
                   onPress={showReturnPixDemo}
                   accessibilityRole="button"
@@ -406,6 +429,22 @@ function ReceivedInfoRow({ label, value }: { label: string; value: string }) {
   );
 }
 
+function ReceivedInstitutionInfoRow({ value, onPress, onLongPress }: { value: string; onPress: () => void; onLongPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={450}
+      accessibilityRole="button"
+      accessibilityLabel="Selecionar instituição; mantenha pressionado para trocar aleatoriamente"
+      style={({ pressed }) => [styles.receivedInstitutionRow, pressed && styles.rowPressed]}
+    >
+      <Text style={styles.receivedInfoLabel}>Instituição</Text>
+      <Text style={styles.receivedInfoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
+    </Pressable>
+  );
+}
+
 function formatReceiptDateReference(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Data indisponível";
@@ -489,8 +528,12 @@ const styles = StyleSheet.create({
   receivedTransactionSection: { marginTop: 51 },
   receivedSectionTitle: { color: colors.ink, fontSize: 17.5, lineHeight: 23, fontWeight: "700", marginBottom: 17 },
   receivedInfoRow: { minHeight: 29, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 13 },
+  receivedInstitutionRow: { minHeight: 29, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 13 },
   receivedInfoLabel: { color: "#252525", fontSize: 14, lineHeight: 20, fontWeight: "400", flexShrink: 0 },
   receivedInfoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right", flex: 1, minWidth: 0 },
+  receivedInstitutionOptions: { alignSelf: "stretch", marginTop: -3, marginBottom: 10, borderRadius: 8, borderWidth: 1, borderColor: "#E0E0E0", backgroundColor: colors.menu, overflow: "hidden" },
+  receivedInstitutionOption: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
+  receivedInstitutionOptionText: { color: colors.ink, fontSize: 14, lineHeight: 18 },
   receivedTransactionId: { marginTop: 1, marginBottom: 17 },
   receivedTransactionIdLine: { minHeight: 28, flexDirection: "row", alignItems: "center", gap: 8 },
   receivedCopyButton: { width: 30, height: 30, alignItems: "center", justifyContent: "center" },
@@ -508,8 +551,9 @@ const styles = StyleSheet.create({
   disabledAction: { opacity: 0.6 },
   receivedDivider: { height: 8, marginTop: 31, marginHorizontal: -24, backgroundColor: "#F4F5F7" },
   receivedSenderSection: { marginTop: 33 },
-  receivedReturnFrame: { position: "relative", height: 74, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#ECECEC", overflow: "hidden" },
-  receivedReturnText: { color: colors.ink, fontSize: 14.5, lineHeight: 20, fontWeight: "600" },
+  receivedReturnFrame: { position: "relative", width: "100%", height: 74, flexDirection: "row", alignItems: "center", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#ECECEC", overflow: "hidden" },
+  receivedReturnText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "500" },
+  receivedReturnChevron: { position: "absolute", right: 0 },
   receivedReturnPressed: { backgroundColor: "rgba(234,113,0,0.06)" },
   notFound: { flex: 1, alignItems: "center", justifyContent: "center", padding: 30, gap: 14 },
   notFoundTitle: { color: colors.ink, fontSize: 20, fontWeight: "700", textAlign: "center" },
