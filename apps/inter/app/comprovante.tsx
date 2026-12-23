@@ -7,7 +7,7 @@ import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View 
 import { ScreenContainer } from "@/components/screen-container";
 import { useNotificationStore } from "@/lib/notification-store";
 import type { NotificationReceipt } from "@/lib/receipt-storage";
-import { formatReceiptPersonName, formatReceiptTime } from "@/lib/receipt-utils";
+import { formatReceiptPersonName, formatReceiptTime, normalizeReceiptDocumentByType } from "@/lib/receipt-utils";
 
 const colors = {
   background: "#FFFFFF",
@@ -27,6 +27,7 @@ const institutionOptions = [
   "BANCO INTER",
   "MERCADO PAGO IP LTDA.",
   "BCO DO BRASIL S.A.",
+  "BCO BRADESCO S.A.",
   "PAGSEGURO INTERNET IP S.A.",
 ] as const;
 
@@ -49,7 +50,7 @@ const payer = {
   institution: "BANCO INTER",
 };
 
-type EditableReceiptFields = Partial<Pick<NotificationReceipt, "amount" | "recipientName" | "document" | "institution" | "category" | "description">>;
+type EditableReceiptFields = Partial<Pick<NotificationReceipt, "amount" | "recipientName" | "document" | "documentType" | "institution" | "category" | "description">>;
 
 export default function ReceiptDetailScreen() {
   const router = useRouter();
@@ -62,6 +63,9 @@ export default function ReceiptDetailScreen() {
   const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
   const [descriptionDraft, setDescriptionDraft] = useState("");
+  const [isEditingDocument, setIsEditingDocument] = useState(false);
+  const [documentType, setDocumentType] = useState<"CPF" | "CNPJ">(() => receipt?.documentType ?? (receipt?.document.includes("/") ? "CNPJ" : "CPF"));
+  const [documentDraft, setDocumentDraft] = useState("");
 
   if (!record || !receipt) {
     return (
@@ -77,7 +81,10 @@ export default function ReceiptDetailScreen() {
     );
   }
 
-  const isReceivedPix = record.title.trim().toLowerCase() === "pix recebido";
+  // Notification titles can be localized or include a short sender suffix.
+  // Keep the received-Pix detail screen selected for all such variants.
+  const normalizedRecordTitle = record.title.trim().toLocaleLowerCase("pt-BR");
+  const isReceivedPix = normalizedRecordTitle.includes("pix recebido");
   const receiptTimestamp = receipt.eventAt;
   const recipientName = formatReceiptPersonName(receipt.recipientName);
   const receivedSenderName = formatReceiptPersonName(record.senderName?.trim() || receipt.recipientName);
@@ -128,6 +135,14 @@ export default function ReceiptDetailScreen() {
       setDescriptionDraft(nextDescription);
       setIsEditingDescription(false);
     }
+  };
+  const beginDocumentEdit = () => {
+    setDocumentDraft(receipt.document.replace(/\D/g, ""));
+    setIsEditingDocument(true);
+  };
+  const saveDocument = async () => {
+    const normalized = normalizeReceiptDocumentByType(documentDraft, documentType);
+    if (await persistReceiptChange({ document: normalized, documentType })) setIsEditingDocument(false);
   };
   const handleCopyTransactionId = async () => {
     try {
@@ -295,13 +310,33 @@ export default function ReceiptDetailScreen() {
                 <Text style={styles.receivedSectionTitle}>Quem enviou</Text>
                 <ReceivedInfoRow label="Nome" value={receivedSenderName} />
                 <ReceivedInfoRow label="CPF/CNPJ" value={receivedSenderDocument} />
-                <ReceivedInfoRow label="Instituição" value={receipt.institution.toUpperCase()} />
+                <ReceivedInstitutionInfoRow
+                  value={receipt.institution.toUpperCase()}
+                  onPress={toggleInstitutionPicker}
+                  onLongPress={() => void randomInstitution()}
+                />
+                {institutionPickerOpen && (
+                  <View style={styles.receivedInstitutionOptions} accessibilityRole="menu">
+                    {institutionOptions.map((institution) => (
+                      <Pressable
+                        key={institution}
+                        onPress={() => void selectInstitution(institution)}
+                        style={({ pressed }) => [styles.receivedInstitutionOption, pressed && styles.rowPressed]}
+                        accessibilityRole="menuitem"
+                        accessibilityState={{ selected: receipt.institution === institution }}
+                        accessibilityLabel={`Selecionar ${institution}`}
+                      >
+                        <Text style={[styles.receivedInstitutionOptionText, receipt.institution === institution && styles.institutionOptionSelected]}>{institution}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                )}
               </View>
 
               <View style={styles.receivedDivider} accessibilityElementsHidden />
               <View style={styles.receivedReturnFrame}>
                 <Text style={styles.receivedReturnText}>Devolver Pix</Text>
-                <MaterialCommunityIcons name="chevron-right" size={25} color={colors.orange} />
+                <MaterialCommunityIcons name="chevron-right" size={25} color={colors.orange} style={styles.receivedReturnChevron} />
                 <Pressable
                   onPress={showReturnPixDemo}
                   accessibilityRole="button"
@@ -330,7 +365,17 @@ export default function ReceiptDetailScreen() {
               <View style={[styles.section, styles.recipientSection]}>
                 <Text style={styles.sectionTitle}>Quem recebeu</Text>
                 <InfoRow label="Nome" value={recipientName} />
-                <InfoRow label="CPF/CNPJ" value={receipt.document} />
+                <EditableDocumentRow
+                  label={documentType}
+                  value={receipt.document}
+                  isEditing={isEditingDocument}
+                  draft={documentDraft}
+                  onPress={beginDocumentEdit}
+                  onChangeDraft={(value) => setDocumentDraft(value.replace(/\D/g, ""))}
+                  onTypeChange={setDocumentType}
+                  onSave={() => void saveDocument()}
+                  onCancel={() => setIsEditingDocument(false)}
+                />
                 <InstitutionInfoRow value={receipt.institution} onPress={() => void randomInstitution()} onLongPress={toggleInstitutionPicker} />
                 {institutionPickerOpen && (
                   <View style={styles.institutionOptions} accessibilityRole="menu">
@@ -388,6 +433,36 @@ export default function ReceiptDetailScreen() {
   );
 }
 
+function EditableDocumentRow({ label, value, isEditing, draft, onPress, onChangeDraft, onTypeChange, onSave, onCancel }: { label: "CPF" | "CNPJ"; value: string; isEditing: boolean; draft: string; onPress: () => void; onChangeDraft: (value: string) => void; onTypeChange: (value: "CPF" | "CNPJ") => void; onSave: () => void; onCancel: () => void }) {
+  if (isEditing) {
+    return (
+      <View style={styles.documentEditor}>
+        <View style={styles.documentEditorHeader}>
+          <Text style={styles.infoLabel}>Documento</Text>
+          <View style={styles.documentTypePicker}>
+            {(["CPF", "CNPJ"] as const).map((type) => (
+              <Pressable key={type} onPress={() => onTypeChange(type)} style={[styles.documentTypeButton, label === type && styles.documentTypeButtonSelected]} accessibilityRole="button" accessibilityState={{ selected: label === type }}>
+                <Text style={[styles.documentTypeText, label === type && styles.documentTypeTextSelected]}>{type}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+        <TextInput value={draft} onChangeText={onChangeDraft} keyboardType="number-pad" maxLength={label === "CPF" ? 11 : 14} placeholder={`Digite o ${label}`} placeholderTextColor={colors.muted} style={styles.documentEditorInput} accessibilityLabel={`Números do ${label}`} />
+        <View style={styles.documentEditorActions}>
+          <Pressable onPress={onCancel} style={styles.documentCancelButton}><Text style={styles.documentCancelText}>Cancelar</Text></Pressable>
+          <Pressable onPress={onSave} style={styles.documentSaveButton}><Text style={styles.documentSaveText}>Salvar</Text></Pressable>
+        </View>
+      </View>
+    );
+  }
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.infoRow, pressed && styles.rowPressed]} accessibilityRole="button" accessibilityLabel={`Editar ${label}; toque para alterar o tipo ou os números`}>
+      <Text style={styles.infoLabel}>{label}</Text>
+      <Text style={styles.infoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
+    </Pressable>
+  );
+}
+
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.infoRow}>
@@ -403,6 +478,22 @@ function ReceivedInfoRow({ label, value }: { label: string; value: string }) {
       <Text style={styles.receivedInfoLabel}>{label}</Text>
       <Text style={styles.receivedInfoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
     </View>
+  );
+}
+
+function ReceivedInstitutionInfoRow({ value, onPress, onLongPress }: { value: string; onPress: () => void; onLongPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={450}
+      accessibilityRole="button"
+      accessibilityLabel="Selecionar instituição; mantenha pressionado para trocar aleatoriamente"
+      style={({ pressed }) => [styles.receivedInstitutionRow, pressed && styles.rowPressed]}
+    >
+      <Text style={styles.receivedInfoLabel}>Instituição</Text>
+      <Text style={styles.receivedInstitutionValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
+    </Pressable>
   );
 }
 
@@ -455,6 +546,19 @@ const styles = StyleSheet.create({
   institutionRow: { minHeight: 26, position: "relative", marginBottom: 7 },
   infoLabel: { color: colors.muted, fontSize: 14.5, lineHeight: 20, fontWeight: "400", flexShrink: 0 },
   infoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right", flex: 1, minWidth: 0 },
+  documentEditor: { marginBottom: 7, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: "#E6E6E6", backgroundColor: "#FCFCFC" },
+  documentEditorHeader: { minHeight: 28, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  documentTypePicker: { flexDirection: "row", gap: 5 },
+  documentTypeButton: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 5, borderWidth: 1, borderColor: "#D8D8D8", backgroundColor: "#FFFFFF" },
+  documentTypeButtonSelected: { borderColor: colors.orange, backgroundColor: "#FFF3E9" },
+  documentTypeText: { color: colors.muted, fontSize: 11, lineHeight: 14, fontWeight: "600" },
+  documentTypeTextSelected: { color: colors.orange, fontWeight: "700" },
+  documentEditorInput: { height: 42, marginTop: 5, borderWidth: 1, borderColor: "#D8D8D8", borderRadius: 7, paddingHorizontal: 10, color: colors.ink, fontSize: 14, backgroundColor: "#FFFFFF" },
+  documentEditorActions: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 10, marginTop: 8 },
+  documentCancelButton: { paddingHorizontal: 8, paddingVertical: 6 },
+  documentCancelText: { color: colors.muted, fontSize: 13, fontWeight: "600" },
+  documentSaveButton: { paddingHorizontal: 13, paddingVertical: 7, borderRadius: 7, backgroundColor: colors.orange },
+  documentSaveText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   institutionValue: { position: "absolute", left: 105, right: 0, top: 0, color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right" },
   longInfo: { marginBottom: 9 },
   longValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", marginTop: 1 },
@@ -489,8 +593,13 @@ const styles = StyleSheet.create({
   receivedTransactionSection: { marginTop: 51 },
   receivedSectionTitle: { color: colors.ink, fontSize: 17.5, lineHeight: 23, fontWeight: "700", marginBottom: 17 },
   receivedInfoRow: { minHeight: 29, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 13 },
+  receivedInstitutionRow: { minHeight: 29, position: "relative", marginBottom: 13 },
   receivedInfoLabel: { color: "#252525", fontSize: 14, lineHeight: 20, fontWeight: "400", flexShrink: 0 },
   receivedInfoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right", flex: 1, minWidth: 0 },
+  receivedInstitutionValue: { position: "absolute", left: 105, right: 0, top: 0, color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right" },
+  receivedInstitutionOptions: { alignSelf: "stretch", marginTop: -3, marginBottom: 10, borderRadius: 8, borderWidth: 1, borderColor: "#E0E0E0", backgroundColor: colors.menu, overflow: "hidden" },
+  receivedInstitutionOption: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
+  receivedInstitutionOptionText: { color: colors.ink, fontSize: 14, lineHeight: 18 },
   receivedTransactionId: { marginTop: 1, marginBottom: 17 },
   receivedTransactionIdLine: { minHeight: 28, flexDirection: "row", alignItems: "center", gap: 8 },
   receivedCopyButton: { width: 30, height: 30, alignItems: "center", justifyContent: "center" },
@@ -508,8 +617,9 @@ const styles = StyleSheet.create({
   disabledAction: { opacity: 0.6 },
   receivedDivider: { height: 8, marginTop: 31, marginHorizontal: -24, backgroundColor: "#F4F5F7" },
   receivedSenderSection: { marginTop: 33 },
-  receivedReturnFrame: { position: "relative", height: 74, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#ECECEC", overflow: "hidden" },
-  receivedReturnText: { color: colors.ink, fontSize: 14.5, lineHeight: 20, fontWeight: "600" },
+  receivedReturnFrame: { position: "relative", width: "100%", height: 74, flexDirection: "row", alignItems: "center", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#ECECEC", overflow: "hidden" },
+  receivedReturnText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "500" },
+  receivedReturnChevron: { position: "absolute", right: 0 },
   receivedReturnPressed: { backgroundColor: "rgba(234,113,0,0.06)" },
   notFound: { flex: 1, alignItems: "center", justifyContent: "center", padding: 30, gap: 14 },
   notFoundTitle: { color: colors.ink, fontSize: 20, fontWeight: "700", textAlign: "center" },
