@@ -198,7 +198,7 @@ export default function ReceiptDetailScreen() {
     <ScreenContainer edges={["top", "bottom", "left", "right"]} containerClassName="bg-white" safeAreaClassName="bg-white" containerStyle={styles.screen}>
       <View style={styles.screen}>
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Voltar">
+          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Voltar" style={isReceivedPix ? undefined : styles.sentHeaderCircle}>
             <MaterialIcons name="arrow-back" size={25} color={colors.orange} />
           </Pressable>
           <Text style={styles.headerTitle}>{isReceivedPix ? "Pix recebido" : "Pix enviado"}</Text>
@@ -207,6 +207,7 @@ export default function ReceiptDetailScreen() {
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={isReceivedPix ? "Ajuda sobre Pix recebido" : "Início"}
+            style={isReceivedPix ? undefined : styles.sentHeaderCircle}
           >
             <MaterialCommunityIcons name="help-circle-outline" size={26} color={colors.orange} />
           </Pressable>
@@ -394,6 +395,7 @@ export default function ReceiptDetailScreen() {
                   onSave={() => void saveDocument()}
                   onCancel={() => setIsEditingDocument(false)}
                 />
+                <View style={styles.recipientCpfInstitutionGap} />
                 <InstitutionInfoRow value={receipt.institution} onPress={() => void randomInstitution()} onLongPress={toggleInstitutionPicker} />
                 {institutionPickerOpen && (
                   <View style={styles.institutionOptions} accessibilityRole="menu">
@@ -411,10 +413,10 @@ export default function ReceiptDetailScreen() {
                     ))}
                   </View>
                 )}
-                <View style={styles.copyInfoRow}>
+                <View style={styles.copyInfoBlock}>
                   <Text style={styles.infoLabel}>Chave Pix</Text>
                   <View style={styles.copyInfoValueLine}>
-                    <Text style={styles.infoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.58}>{receipt.pixKey}</Text>
+                    <Text style={styles.copyInfoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.58}>{receipt.pixKey}</Text>
                     <Pressable onPress={() => void handleCopyPixKey()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Copiar chave Pix" style={styles.copyButton}>
                       <MaterialCommunityIcons name="content-copy" size={21} color={colors.orange} />
                     </Pressable>
@@ -425,7 +427,7 @@ export default function ReceiptDetailScreen() {
               <View style={styles.separator} accessibilityElementsHidden />
               <View style={[styles.section, styles.payerSection]}>
                 <Text style={styles.sectionTitle}>Quem pagou</Text>
-                <InfoRow label="Nome" value={payerName} />
+                <LongInfo label="Nome" value={payerName} />
                 <InfoRow label="CPF/CNPJ" value={payerDocument} />
                 <InfoRow label="Instituição" value={payer.institution} />
               </View>
@@ -535,7 +537,7 @@ function InstitutionInfoRow({ value, onPress, onLongPress }: { value: string; on
       style={({ pressed }) => [styles.institutionRow, pressed && styles.rowPressed]}
     >
       <Text style={styles.infoLabel}>Instituição</Text>
-      <Text style={styles.institutionValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
+      <Text style={styles.institutionValue} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
     </Pressable>
   );
 }
@@ -543,8 +545,10 @@ function InstitutionInfoRow({ value, onPress, onLongPress }: { value: string; on
 function ReceiptActionRow({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.receiptActionRow, pressed && styles.rowPressed]} accessibilityRole="menuitem">
-      <Text style={styles.receiptActionText}>{label}</Text>
-      <MaterialCommunityIcons name="chevron-right" size={22} color={colors.orange} />
+      <Text style={styles.receiptActionText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>{label}</Text>
+      <View style={styles.receiptActionChevronSlot}>
+        <MaterialCommunityIcons name="chevron-right" size={22} color={colors.orange} />
+      </View>
     </Pressable>
   );
 }
@@ -555,15 +559,16 @@ const styles = StyleSheet.create({
   headerTitle: { color: colors.ink, fontSize: 16.5, lineHeight: 22, fontWeight: "600" },
   receiptScroll: { flex: 1 },
   receiptBody: { paddingHorizontal: 24, paddingTop: 15, paddingBottom: 32 },
+  sentHeaderCircle: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: "#D8D8D8" },
   successCircle: { alignSelf: "center", width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: "#F5F6FA", marginBottom: 24 },
   receiptTitle: { color: colors.ink, fontSize: 25, lineHeight: 30, fontWeight: "700", textAlign: "center" },
   amount: { color: colors.ink, fontSize: 25, lineHeight: 30, fontWeight: "700", textAlign: "center", marginTop: 0 },
   section: { marginTop: 56 },
   firstSection: { marginTop: 54 },
   sectionTitle: { color: colors.ink, fontSize: 16, lineHeight: 20, fontWeight: "700", marginBottom: 14 },
-  infoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 7 },
-  documentRow: { minHeight: 26, position: "relative", marginBottom: 38 },
-  institutionRow: { minHeight: 26, position: "relative", marginBottom: 20 },
+  infoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 30 },
+  documentRow: { minHeight: 26, position: "relative", marginBottom: 0 },
+  institutionRow: { minHeight: 26, position: "relative", marginBottom: 26 },
   infoLabel: { color: colors.muted, fontSize: 14.5, lineHeight: 20, fontWeight: "400", flexShrink: 0 },
   infoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right", flex: 1, minWidth: 0 },
   documentValue: { position: "absolute", left: 105, right: 0, top: 0, color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right" },
@@ -583,8 +588,9 @@ const styles = StyleSheet.create({
   institutionValue: { position: "absolute", left: 105, right: 0, top: 0, color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right" },
   longInfo: { marginBottom: 9 },
   longValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", marginTop: 1 },
-  separator: { height: 1, borderBottomWidth: 1, borderColor: colors.line, borderStyle: "dashed", marginTop: 28 },
+  separator: { height: 8, marginTop: 31, marginHorizontal: -24, backgroundColor: "#F4F5F7" },
   recipientSection: { marginTop: 42 },
+  recipientCpfInstitutionGap: { height: 38 },
   payerSection: { marginTop: 39 },
   institutionOptions: { marginTop: 4, marginBottom: 8, borderRadius: 8, borderWidth: 1, borderColor: "#E0E0E0", backgroundColor: colors.menu, overflow: "hidden" },
   institutionOption: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
@@ -592,11 +598,14 @@ const styles = StyleSheet.create({
   institutionOptionSelected: { color: colors.orange, fontWeight: "700" },
   rowPressed: { opacity: 0.62 },
   copyInfoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 7 },
-  copyInfoValueLine: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 7 },
+  copyInfoBlock: { minHeight: 64, marginTop: 0, marginBottom: 7 },
+  copyInfoValueLine: { minHeight: 28, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 7, marginTop: 10 },
+  copyInfoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "left", flex: 1, minWidth: 0 },
   copyButton: { width: 27, height: 27, alignItems: "center", justifyContent: "center" },
   sentActions: { marginTop: 31, marginBottom: 10, borderTopWidth: 1, borderTopColor: colors.line },
-  receiptActionRow: { position: "relative", alignSelf: "stretch", width: "100%", minHeight: 54, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.line },
-  receiptActionText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "500" },
+  receiptActionRow: { position: "relative", alignSelf: "stretch", width: "100%", height: 82, justifyContent: "center", paddingRight: 48, borderBottomWidth: 1, borderBottomColor: colors.line },
+  receiptActionText: { color: colors.ink, fontSize: 16, lineHeight: 22, fontWeight: "600" },
+  receiptActionChevronSlot: { position: "absolute", top: 0, right: 0, bottom: 0, width: 36, alignItems: "flex-end", justifyContent: "center" },
   receivedBody: { paddingHorizontal: 24, paddingTop: 27, paddingBottom: 32 },
   receivedHero: { alignItems: "center" },
   receivedDirectionCircle: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: "#F5F6FA", marginBottom: 24 },
